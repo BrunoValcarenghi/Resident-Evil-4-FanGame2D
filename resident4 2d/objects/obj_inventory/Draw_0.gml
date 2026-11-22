@@ -1,3 +1,5 @@
+draw_sprite(global.maletas[maleta][0], 0, ow, oh)
+
 draw_grid()
 
 draw_select_item()

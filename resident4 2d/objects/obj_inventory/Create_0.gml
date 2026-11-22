@@ -1,14 +1,17 @@
-ow = 54
-oh = 58
+ow = 16
+oh = 32
 
 distance = 32
 cel = 29
 
-size = [10 ,6]
+maleta = 3
+size = global.maletas[maleta][1]
 
 cursor = [0,0]
 cursor_x = 0
 cursor_y = 0
+
+draw_timer = 10
 
 select_item = noone
 move = noone

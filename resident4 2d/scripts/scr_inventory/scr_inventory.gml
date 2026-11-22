@@ -135,7 +135,9 @@ function seleciona_itens(){
 	and discard = noone
 	and examine = noone
 	and is_struct(global.inventory[cursor[0]][cursor[1]]){
-	
+		
+		draw_timer = 10
+		
 		if select_item = noone and is_struct(global.inventory[cursor[0]][cursor[1]]){
 			
 			select_item = global.inventory[cursor[0]][cursor[1]]
@@ -147,6 +149,9 @@ function seleciona_itens(){
 	}
 	
 	if keyboard_check_pressed(vk_escape) {
+		
+		draw_timer = 10
+		
 		if select_item != noone {
 			select_item = noone
 		}
@@ -165,13 +170,25 @@ function draw_select_item(){
 		var _slot = select_item
 		
 		var _xx = cursor_x + sprite_get_width(_slot.spr)
+		if _slot.orientation != 0 _xx = cursor_x + sprite_get_height(_slot.spr)
 		
 		var _yy = array_length(_slot.options) * 18
 		
+		var _t = 90
+		if draw_timer <= _t and discard = noone{
+		
+			_t = draw_timer
+			draw_timer*=1.15
+		
+		}
+		
+		
 		draw_set_alpha(.8)
 		draw_set_colour(c_black)
-		draw_rectangle(_xx, cursor_y, _xx+90, cursor_y + _yy + 10, 0) 
+		draw_rectangle(_xx, cursor_y, _xx+_t, cursor_y + _yy + 10, 0) 
 		
+		if discard = noone draw_set_alpha((draw_timer-15)/90)
+		else draw_set_alpha(1)
 		for(var i = 0; i < array_length(_slot.options); i++){
 			
 			if i = option draw_set_colour(c_white)
@@ -179,6 +196,7 @@ function draw_select_item(){
 			draw_text(_xx + 10, cursor_y + 5 + 18*i, _slot.options[i])
 		
 		}
+		draw_set_alpha(1)
 		
 		if discard = noone{
 			if keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")) {
@@ -277,14 +295,23 @@ function draw_discard(){
 	var _slot = select_item
 		
 	var _xx = cursor_x + sprite_get_width(_slot.spr)
+	if _slot.orientation != 0 _xx = cursor_x + sprite_get_height(_slot.spr)
 	
 	var _position = array_get_index(_slot.options, "Discard")
 	
 	var _yy = cursor_y + 8 + 18 * _position
 	
+	var _t = 70
+	if draw_timer <= _t{
+	
+		_t = draw_timer
+		draw_timer*=1.1
+	
+	}
+	
 	draw_set_alpha(.8)
 	draw_set_colour(c_black)
-	draw_rectangle(_xx+92, _yy, _xx+200, _yy + 18, 0) 
+	draw_rectangle(_xx+92, _yy, _xx+92+_t, _yy + 18, 0) 
 	
 	var _cor_sim = c_gray
 	var _cor_nao = c_white
@@ -299,10 +326,13 @@ function draw_discard(){
 	or keyboard_check_pressed(ord("A")) or keyboard_check_pressed(ord("D"))
 		_option_discard = !_option_discard
 	
+	draw_set_alpha((draw_timer-10)/70)
 	draw_set_colour(_cor_sim)
 	draw_text(_xx + 97, _yy - 2, "Yes")
 	draw_set_colour(_cor_nao)
 	draw_text(_xx + 132, _yy - 2, "No")
+	
+	draw_set_alpha(1)
 	
 	if keyboard_check_pressed(vk_enter){
 	
@@ -570,7 +600,7 @@ function desenha_cursor(){
 		or is_array(_slot) and (_slot[0] = cursor[0] and _slot[1] = cursor[1]){
 			draw_set_alpha(.1)
 	
-			draw_rectangle(_ow-1, _oh-1, _ow+cel+1, _oh+cel+1, 0)
+			draw_rectangle(_ow, _oh, _ow+cel+2, _oh+cel+2, 0)
 		
 			if (cursor[0] = i and cursor[1] = j){
 				cursor_x = _ow-1
