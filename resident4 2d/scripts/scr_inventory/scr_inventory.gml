@@ -65,7 +65,7 @@ function inicial_inventario(){
 function draw_inventory_item(_slot, _x, _y){
 
 	if is_struct(_slot) {
-
+		
 		draw_sprite_ext(_slot.spr, 0, _x + _slot.margin, _y, 1, 1, _slot.orientation, c_white, 1)
 		
 		//for mixed_herbs
@@ -216,6 +216,24 @@ function draw_select_item(){
 	}
 	
 	draw_set_alpha(1)
+
+}
+
+function draw_maleta_secundaria(){
+
+	draw_set_colour(c_green)
+	draw_set_alpha(1)
+
+	for(var i = size[0]; i < size[0] + 4; i++){
+		for(var j = 0; j < 8; j++){
+			global.inventory[i][j] = 0
+			
+			_ow = 510 + distance*(i-size[0])
+			_oh = oh + distance*j
+			draw_rectangle(_ow, _oh, _ow+cel, _oh+cel, 0)
+			
+		}
+	}
 
 }
 
@@ -427,7 +445,11 @@ function move_item(){
 			0
 		)
 		draw_set_alpha(1)
-		draw_inventory_item(move, cursor[0]*distance + ow, cursor[1]*distance + oh - 15)
+		
+		var _x = cursor[0]*distance + ow
+		if cursor[0] >= size[0] var _x = 510 + distance*(cursor[0]-size[0])
+		
+		draw_inventory_item(move, _x, cursor[1]*distance + oh - 15)
 		//draw_sprite_ext(move.spr, 0, cursor[0]*distance + ow + move.margin, cursor[1]*distance + oh - 15, 1, 1, move.orientation, c_white, 1)
 		//draw_sprite(move.spr, 0, cursor[0]*distance + ow -3, cursor[1]*distance + oh - 15)
 		
@@ -688,6 +710,7 @@ function move_cursor_2(){
 	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(ord("A")){
 	
 		if cursor[0] > 0 cursor[0]--
+		else cursor[0] = size[0] + 2
 	
 	}
 	if keyboard_check_pressed(vk_right) or keyboard_check_pressed(ord("D")){

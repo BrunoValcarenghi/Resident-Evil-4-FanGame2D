@@ -8,3 +8,5 @@ move_item()
 combine_item()
 draw_discard()
 draw_examine()
+
+draw_maleta_secundaria()
