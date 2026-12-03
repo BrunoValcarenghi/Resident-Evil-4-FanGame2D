@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"inventario",
-    "path":"folders/sprites/inventario.yy",
+    "name":"wepons",
+    "path":"folders/sprites/inventario/wepons.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

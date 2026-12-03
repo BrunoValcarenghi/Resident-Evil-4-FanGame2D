@@ -14,53 +14,67 @@ function zerar_inventario(){
 
 function inicial_inventario(){
 	
-	add_inventario_item(global.itens[1], [0,0])
-	add_inventario_item(global.itens[2], [3,0])
-	add_inventario_item(global.itens[3], [3,1])
+	add_inventario_item(global.itens[12])
+	add_inventario_item(global.itens[13])
+	add_inventario_item(global.itens[3])
+	add_inventario_item(global.itens[19])
+	global.inventory[0, 4].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
+	add_inventario_item(global.itens[8])
 	
-	//para testes
-	//add_inventario_item(global.itens[1], [4,2])
-	//add_inventario_item(global.itens[2], [4,1])
-	//add_inventario_item(global.itens[2], [7,0])
-	//add_inventario_item(global.itens[2], [8,3])
-	//add_inventario_item(global.itens[2], [0,5])
-	//add_inventario_item(global.itens[3], [9,4])
-	//add_inventario_item(global.itens[3], [9,0])
-	
-	//testes ervas
-	//add_inventario_item(global.itens[4], [4,2])
-	//add_inventario_item(global.itens[4], [5,2])
-	//add_inventario_item(global.itens[5], [6,2])
-	//add_inventario_item(global.itens[5], [7,2])
-	//add_inventario_item(global.itens[6], [8,2])
-	//add_inventario_item(global.itens[6], [9,2])
-	
-	//add_inventario_item(global.itens[4], [4,4])
-	//add_inventario_item(global.itens[4], [5,4])
-	//add_inventario_item(global.itens[5], [6,4])
-	//add_inventario_item(global.itens[5], [7,4])
-	//add_inventario_item(global.itens[6], [8,4])
-	//add_inventario_item(global.itens[6], [9,4])
-	
-	////testar municao
-	//add_inventario_item(global.itens[2], [5,0])
-	//add_inventario_item(global.itens[2], [7,0])
-	//add_inventario_item(global.itens[2], [4,1])
-	//add_inventario_item(global.itens[2], [6,1])
-	//global.inventory[6,1].ammo = 10
-	
-	//add_inventario_item(global.itens[2])
-	//add_inventario_item(global.itens[3])
-	//add_inventario_item(global.itens[2])
-	//add_inventario_item(global.itens[2])
-	//add_inventario_item(global.itens[2])
-	//add_inventario_item(global.itens[2])
-	//add_inventario_item(global.itens[2])
+	add_inventario_item(global.itens[7])
+	add_inventario_item(global.itens[9])
 
-	//add_inventario_item(global.itens[3])
+	add_inventario_item(global.itens[8])
+	add_inventario_item(global.itens[9])
+	add_inventario_item(global.itens[11])
+	add_inventario_item(global.itens[9], [2, 7], true)
+	
+	add_inventario_item(global.itens[5])
+	add_inventario_item(global.itens[10])
+	add_inventario_item(global.itens[9], [3, 5], true)
+	
+	add_inventario_item(global.itens[14])
+	add_inventario_item(global.itens[12])
 	
 	add_inventario_item(global.itens[8])
-
+	add_inventario_item(global.itens[13])
+	add_inventario_item(global.itens[19], [5, 5], true)
+	global.inventory[5, 5].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
+	
+	add_inventario_item(global.itens[9])
+	add_inventario_item(global.itens[7])
+	add_inventario_item(global.itens[10], [6, 6], true)
+	
+	add_inventario_item(global.itens[2])
+	add_inventario_item(global.itens[8])
+	add_inventario_item(global.itens[11], [7, 4], true)
+	add_inventario_item(global.itens[7])
+	
+	add_inventario_item(global.itens[11], [8, 2], true)
+	add_inventario_item(global.itens[8])
+	add_inventario_item(global.itens[12], [8, 6], true)
+	
+	add_inventario_item(global.itens[7])
+	add_inventario_item(global.itens[14], [9, 4], true)
+	add_inventario_item(global.itens[12], [9, 6], true)
+	
+	add_inventario_item(global.itens[19], [10, 0], true)
+	global.inventory[10, 0].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
+	add_inventario_item(global.itens[4], [10, 1], true)
+	
+	//linha vazia
+	
+	add_inventario_item(global.itens[11])
+	add_inventario_item(global.itens[12])
+	add_inventario_item(global.itens[14], [12, 2], true)
+	add_inventario_item(global.itens[13], [12, 4], true)
+	add_inventario_item(global.itens[7])
+	
+	add_inventario_item(global.itens[13])
+	add_inventario_item(global.itens[6], [13, 3], true)
+	add_inventario_item(global.itens[10])
+	
+	add_inventario_item(global.itens[14], [14, 0], true)
 	
 }
 
@@ -565,7 +579,7 @@ function combine_item(){
 					
 						if !is_array(global.inventory[cursor[0], cursor[1]].herb){
 						
-							add_inventario_item(global.itens[7], [cursor[0], cursor[1]])
+							add_inventario_item(global.itens[19], [cursor[0], cursor[1]])
 							global.inventory[cursor[0], cursor[1]].herb = [m1.herb, m2.herb]
 						
 						}
@@ -666,7 +680,11 @@ function desenha_slot_ocupado(){
 }
 
 //inventario cheio nao add item
-function add_inventario_item(_item, _slot = noone){
+function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
+	
+	var _item = variable_clone(_item_global)
+	
+	if rotacionar rotate(_item)
 	
 	var _size = _item.size
 	
@@ -709,7 +727,7 @@ function add_inventario_item(_item, _slot = noone){
 	
 	}
 	
-	if _slot = noone show_message("a")
+	//if _slot = noone show_message("a")
 	
 	for(var i = _slot[0]; i < _slot[0]+_size[0]; i++){
 		for(var j = _slot[1]; j < _slot[1]+_size[1]; j++){
@@ -717,7 +735,7 @@ function add_inventario_item(_item, _slot = noone){
 		}
 	}
 
-	global.inventory[_slot[0]][_slot[1]] = variable_clone(_item)
+	global.inventory[_slot[0]][_slot[1]] = _item
 
 }
 
@@ -881,25 +899,25 @@ function move_cursor(){
 
 }
 	
-function rotate(){
+function rotate(_slot = move){
 	
-	if cursor[0] + move.size[1] > size[0]
-	or cursor[1] + move.size[0] > size[1] {
+	if cursor[0] + _slot.size[1] > size[0]
+	or cursor[1] + _slot.size[0] > size[1] {
 	exit
 	}
 	
-	if move.orientation = 0  {
-		move.orientation = 270
-		move.margin = sprite_get_height(move.spr)
+	if _slot.orientation = 0  {
+		_slot.orientation = 270
+		_slot.margin = sprite_get_height(_slot.spr)
 	}
 	else {
-		move.orientation = 0
-		move.margin = 0
+		_slot.orientation = 0
+		_slot.margin = 0
 	}
 	
-	var _ys = move.size[1]
-	move.size[1] =  move.size[0]
-	move.size[0] =  _ys
+	var _ys = _slot.size[1]
+	_slot.size[1] =  _slot.size[0]
+	_slot.size[0] =  _ys
 
 }
 	
