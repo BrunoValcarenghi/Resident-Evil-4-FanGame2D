@@ -150,6 +150,7 @@
     {"id":{"name":"spr_player","path":"sprites/spr_player/spr_player.yy",},},
     {"id":{"name":"spr_shadow","path":"sprites/spr_shadow/spr_shadow.yy",},},
     {"id":{"name":"spr_shoot","path":"sprites/spr_shoot/spr_shoot.yy",},},
+    {"id":{"name":"spr_shotgun","path":"sprites/spr_shotgun/spr_shotgun.yy",},},
     {"id":{"name":"spr_spray","path":"sprites/spr_spray/spr_spray.yy",},},
     {"id":{"name":"spr_text","path":"sprites/spr_text/spr_text.yy",},},
     {"id":{"name":"spr_tileset","path":"sprites/spr_tileset/spr_tileset.yy",},},

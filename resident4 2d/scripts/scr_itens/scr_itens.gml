@@ -131,6 +131,22 @@ global.itens = [
 		heal: 0,
 		
 	},
+	
+	{	
+		
+		type: "weapon",
+		nome: "Shotgun",
+		desc: "A 12-gauge pump-action shotgun. Don't leave home without it.",
+		size: [8, 2],
+		spr: spr_shotgun,
+		orientation: 0,
+		margin: 0,
+		options: [o[0], o[1], o[4], o[5]],
+		
+		ammo: 6,
+		capacity: 6,
+		
+	},
 
 ]
 

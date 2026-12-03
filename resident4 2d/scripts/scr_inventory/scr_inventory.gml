@@ -2,7 +2,7 @@ global.inventory = []
 
 function zerar_inventario(){
 
-	for(var i = 0; i < size[0]; i++){
+	for(var i = 0; i < size[0] + size[2]; i++){
 		for(var j = 0; j < size[1]; j++){
 			global.inventory[i][j] = 0
 		}
@@ -28,36 +28,38 @@ function inicial_inventario(){
 	//add_inventario_item(global.itens[3], [9,0])
 	
 	//testes ervas
-	add_inventario_item(global.itens[4], [4,2])
-	add_inventario_item(global.itens[4], [5,2])
-	add_inventario_item(global.itens[5], [6,2])
-	add_inventario_item(global.itens[5], [7,2])
-	add_inventario_item(global.itens[6], [8,2])
-	add_inventario_item(global.itens[6], [9,2])
+	//add_inventario_item(global.itens[4], [4,2])
+	//add_inventario_item(global.itens[4], [5,2])
+	//add_inventario_item(global.itens[5], [6,2])
+	//add_inventario_item(global.itens[5], [7,2])
+	//add_inventario_item(global.itens[6], [8,2])
+	//add_inventario_item(global.itens[6], [9,2])
 	
-	add_inventario_item(global.itens[4], [4,4])
-	add_inventario_item(global.itens[4], [5,4])
-	add_inventario_item(global.itens[5], [6,4])
-	add_inventario_item(global.itens[5], [7,4])
-	add_inventario_item(global.itens[6], [8,4])
-	add_inventario_item(global.itens[6], [9,4])
+	//add_inventario_item(global.itens[4], [4,4])
+	//add_inventario_item(global.itens[4], [5,4])
+	//add_inventario_item(global.itens[5], [6,4])
+	//add_inventario_item(global.itens[5], [7,4])
+	//add_inventario_item(global.itens[6], [8,4])
+	//add_inventario_item(global.itens[6], [9,4])
 	
-	//testar municao
-	add_inventario_item(global.itens[2], [5,0])
-	add_inventario_item(global.itens[2], [7,0])
-	add_inventario_item(global.itens[2], [4,1])
-	add_inventario_item(global.itens[2], [6,1])
-	global.inventory[6,1].ammo = 10
+	////testar municao
+	//add_inventario_item(global.itens[2], [5,0])
+	//add_inventario_item(global.itens[2], [7,0])
+	//add_inventario_item(global.itens[2], [4,1])
+	//add_inventario_item(global.itens[2], [6,1])
+	//global.inventory[6,1].ammo = 10
 	
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[3])
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[3])
+	//add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[2])
+	//add_inventario_item(global.itens[2])
 
-	add_inventario_item(global.itens[3])
+	//add_inventario_item(global.itens[3])
+	
+	add_inventario_item(global.itens[8])
 
 	
 }
@@ -104,7 +106,7 @@ function draw_inventory_item(_slot, _x, _y){
 
 function draw_grid(){
 	
-	for( i = 0; i < size[0]; i++){
+	for( i = 0; i < size[0] + size[2]; i++){
 		for( j = 0; j < size[1]; j++){
 				
 			 _ow = ow + distance*i
@@ -112,7 +114,10 @@ function draw_grid(){
 			
 			 _slot = global.inventory[i][j]
 			
-			draw_inventory_item(_slot, _ow, _oh)
+			_x = _ow
+			if i >= size[0] _x = 510 + distance*(i-size[0])
+			
+			draw_inventory_item(_slot, _x, _oh)
 				
 			desenha_cursor()
 			//desenha_slot_ocupado()
@@ -222,11 +227,10 @@ function draw_select_item(){
 function draw_maleta_secundaria(){
 
 	draw_set_colour(c_green)
-	draw_set_alpha(1)
+	draw_set_alpha(.25)
 
-	for(var i = size[0]; i < size[0] + 4; i++){
-		for(var j = 0; j < 8; j++){
-			global.inventory[i][j] = 0
+	for(var i = size[0]; i < size[0] + size[2]; i++){
+		for(var j = 0; j < size[1]; j++){
 			
 			_ow = 510 + distance*(i-size[0])
 			_oh = oh + distance*j
@@ -234,6 +238,8 @@ function draw_maleta_secundaria(){
 			
 		}
 	}
+	
+	draw_set_alpha(1)
 
 }
 
@@ -436,18 +442,18 @@ function move_item(){
 		
 		}
 		
+		var _x = cursor[0]*distance + ow
+		if cursor[0] >= size[0] _x = 510 + distance*(cursor[0]-size[0])
+		
 		draw_set_alpha(.3)
 		draw_rectangle(
-			cursor[0]*distance + ow - 1,
+			_x - 1,
 			cursor[1]*distance + oh - 1, 
-			cursor[0]*distance + ow + move.size[0]*distance - 2, 
+			_x + move.size[0]*distance - 2, 
 			cursor[1]*distance + oh + move.size[1]*distance - 2, 
 			0
 		)
 		draw_set_alpha(1)
-		
-		var _x = cursor[0]*distance + ow
-		if cursor[0] >= size[0] var _x = 510 + distance*(cursor[0]-size[0])
 		
 		draw_inventory_item(move, _x, cursor[1]*distance + oh - 15)
 		//draw_sprite_ext(move.spr, 0, cursor[0]*distance + ow + move.margin, cursor[1]*distance + oh - 15, 1, 1, move.orientation, c_white, 1)
@@ -621,8 +627,9 @@ function desenha_cursor(){
 		if (cursor[0] = i and cursor[1] = j)
 		or is_array(_slot) and (_slot[0] = cursor[0] and _slot[1] = cursor[1]){
 			draw_set_alpha(.1)
-	
-			draw_rectangle(_ow, _oh, _ow+cel+2, _oh+cel+2, 0)
+			
+			
+			draw_rectangle(_x, _oh, _x+cel+2, _oh+cel+2, 0)
 		
 			if (cursor[0] = i and cursor[1] = j){
 				cursor_x = _ow-1
@@ -710,15 +717,24 @@ function move_cursor_2(){
 	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(ord("A")){
 	
 		if cursor[0] > 0 cursor[0]--
-		else cursor[0] = size[0] + 2
+		while (cursor[0] + _slot.size[0] > size[0]
+		and cursor[0] < size[0]){
+				cursor[0]--
+		}
 	
 	}
 	if keyboard_check_pressed(vk_right) or keyboard_check_pressed(ord("D")){
 		
-		if cursor[0] + _slot.size[0] < size[0]{
-			if cursor[0] < size[0]-1 cursor[0]++
-			else if cursor[0] = size[0]-1 cursor[0] = 0
+		var _size = size[0]
+		if move != noone and _slot.size[0] < 5 _size = size[0]+size[2]
+		
+		if (cursor[0] + _slot.size[0] = size[0] 
+		and move != noone
+		and cursor[0] + _slot.size[0] + _slot.size[0] < _size){
+			cursor[0] = size[0]
 		}
+		else if cursor[0] + _slot.size[0] < _size cursor[0]++
+			
 	}
 	
 	if keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")){
@@ -742,6 +758,9 @@ function move_cursor(){
 	var _ow = cursor[0]
 	var _oh = cursor[1]
 
+	var _size = size[0]
+	if maleta2 _size += size[2]
+
 	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(ord("A")){
 	
 		if cursor[0] > 0 {
@@ -754,7 +773,7 @@ function move_cursor(){
 		}
 		else if cursor[0] = 0{
 			
-			cursor[0] = size[0]-1
+			cursor[0] = _size-1
 			if (is_array(global.inventory[cursor[0]][cursor[1]])){
 				var _yy = global.inventory[cursor[0]][cursor[1]][1]
 				cursor[0] = global.inventory[cursor[0]][cursor[1]][0]
@@ -766,7 +785,7 @@ function move_cursor(){
 	}
 	if keyboard_check_pressed(vk_right) or keyboard_check_pressed(ord("D")){
 	
-		if cursor[0] < size[0]-1 {
+		if cursor[0] < _size-1 {
 			
 			if (is_array(global.inventory[cursor[0]+1][cursor[1]]))
 			and global.inventory[cursor[0]+1][cursor[1]][0] = cursor[0]{
@@ -777,7 +796,7 @@ function move_cursor(){
 				and global.inventory[cursor[0]][cursor[1]][1] = _oh{
 					
 					cursor[0]++
-					if cursor[0] = size[0] cursor[0] = 0
+					if cursor[0] = _size cursor[0] = 0
 					
 				}
 			}
@@ -787,7 +806,7 @@ function move_cursor(){
 			}
 			
 		}
-		else if cursor[0] = size[0]-1 {
+		else if cursor[0] = _size-1 {
 			cursor[0] = 0
 			if (is_array(global.inventory[cursor[0]][cursor[1]])){
 				cursor[1] = global.inventory[cursor[0]][cursor[1]][1]
@@ -852,6 +871,11 @@ function move_cursor(){
 	
 function rotate(){
 	
+	if cursor[0] + move.size[1] > size[0]
+	or cursor[1] + move.size[0] > size[1] {
+	exit
+	}
+	
 	if move.orientation = 0  {
 		move.orientation = 270
 		move.margin = sprite_get_height(move.spr)
@@ -864,5 +888,20 @@ function rotate(){
 	var _ys = move.size[1]
 	move.size[1] =  move.size[0]
 	move.size[0] =  _ys
+
+}
+	
+function confere_maleta2(){
+	
+	for(var i = size[0]; i < size[0] + size[2]; i++){
+		for(var j = 0; j < size[1]; j++){
+			if global.inventory[i][j] != 0 {
+				item_maleta2=true
+				exit
+			}
+		}
+	}
+	
+	item_maleta2=false
 
 }

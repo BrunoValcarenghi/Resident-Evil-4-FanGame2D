@@ -4,8 +4,11 @@ oh = 32
 distance = 32
 cel = 29
 
-maleta = 3
+maleta = 0
 size = global.maletas[maleta][1]
+
+item_maleta2 = false
+maleta2 = false
 
 cursor = [0,0]
 cursor_x = 0
