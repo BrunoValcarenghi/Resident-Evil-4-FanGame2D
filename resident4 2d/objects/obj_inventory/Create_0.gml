@@ -4,7 +4,7 @@ oh = 32
 distance = 32
 cel = 29
 
-maleta = 0
+maleta = 3
 size = global.maletas[maleta][1]
 
 item_maleta2 = false

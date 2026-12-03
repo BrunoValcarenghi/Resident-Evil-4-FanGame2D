@@ -175,6 +175,7 @@ function draw_select_item(){
 		var _slot = select_item
 		
 		var _xx = cursor_x + sprite_get_width(_slot.spr)
+		
 		if _slot.orientation != 0 _xx = cursor_x + sprite_get_height(_slot.spr)
 		
 		var _yy = array_length(_slot.options) * 18
@@ -187,6 +188,7 @@ function draw_select_item(){
 		
 		}
 		
+		if cursor[0] > size[0]-1 _xx = cursor_x - _t
 		
 		draw_set_alpha(.8)
 		draw_set_colour(c_black)
@@ -333,9 +335,20 @@ function draw_discard(){
 	
 	}
 	
+	var _distance = 92
+	var _distance2 = 97
+	var _distance3 = 132
+	
+	if cursor[0] > size[0]-1 {
+		_xx = cursor_x - _t
+		_distance = -92
+		_distance2 = -50
+		_distance3 = -85
+	}
+	
 	draw_set_alpha(.8)
 	draw_set_colour(c_black)
-	draw_rectangle(_xx+92, _yy, _xx+92+_t, _yy + 18, 0) 
+	draw_rectangle(_xx+_distance, _yy, _xx+_distance+_t, _yy + 18, 0) 
 	
 	var _cor_sim = c_gray
 	var _cor_nao = c_white
@@ -352,9 +365,9 @@ function draw_discard(){
 	
 	draw_set_alpha((draw_timer-10)/70)
 	draw_set_colour(_cor_sim)
-	draw_text(_xx + 97, _yy - 2, "Yes")
+	draw_text(_xx + _distance2, _yy - 2, "Yes")
 	draw_set_colour(_cor_nao)
-	draw_text(_xx + 132, _yy - 2, "No")
+	draw_text(_xx + _distance3, _yy - 2, "No")
 	
 	draw_set_alpha(1)
 	
@@ -628,11 +641,10 @@ function desenha_cursor(){
 		or is_array(_slot) and (_slot[0] = cursor[0] and _slot[1] = cursor[1]){
 			draw_set_alpha(.1)
 			
-			
 			draw_rectangle(_x, _oh, _x+cel+2, _oh+cel+2, 0)
 		
 			if (cursor[0] = i and cursor[1] = j){
-				cursor_x = _ow-1
+				cursor_x = _x-1
 				cursor_y = _oh-1
 			}
 		}
