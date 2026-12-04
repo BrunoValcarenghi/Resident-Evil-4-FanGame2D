@@ -219,6 +219,7 @@ function seleciona_itens(){
 			
 			select_item = global.inventory[cursor[0]][cursor[1]]
 			option = 0
+			audio_play_sound(sfx_select, 10, 0)
 			
 		}
 		else item_options()
@@ -282,13 +283,15 @@ function draw_select_item(){
 		
 		if discard = noone{
 			if keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")) {
-			
+				
+				audio_play_sound(sfx_cursor_in_select, 10, 0)
 				if option <= 0 option = array_length(_slot.options)-1
 				else option --
 
 			}
 			if keyboard_check_pressed(vk_down) or keyboard_check_pressed(ord("S")) {
-			
+				
+				audio_play_sound(sfx_cursor_in_select, 10, 0)
 				if option >= array_length(_slot.options)-1 option = 0
 				else option ++
 			
@@ -327,6 +330,7 @@ function draw_maleta_secundaria(){
 
 function remove_item(_item, _x = cursor[0], _y = cursor[1]){
 	
+	audio_play_sound(sfx_confirm, 10, 0)
 	for(var i = _x; i < _x + _item.size[0]; i++){
 		for(var j = _y; j < _y + _item.size[1]; j++){
 			global.inventory[i][j] = 0
@@ -343,6 +347,7 @@ function item_options(){
 		
 		case "Move": 
 				
+				audio_play_sound(sfx_confirm, 10, 0)
 				_rotate = false
 				
 				move = global.inventory[cursor[0]][cursor[1]]
@@ -377,6 +382,7 @@ function item_options(){
 		
 		case "Examine": 
 			
+			audio_play_sound(sfx_select, 10, 0)
 			examine = global.inventory[cursor[0]][cursor[1]]
 			
 			break;
@@ -384,6 +390,7 @@ function item_options(){
 		
 		case "Discard": 
 			
+			audio_play_sound(sfx_discart, 10, 0)
 			discard = global.inventory[cursor[0]][cursor[1]]
 			_option_discard = false
 			exit //para nao pegar o select_item noone
@@ -440,8 +447,10 @@ function draw_discard(){
 	}
 	
 	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(vk_right)
-	or keyboard_check_pressed(ord("A")) or keyboard_check_pressed(ord("D"))
+	or keyboard_check_pressed(ord("A")) or keyboard_check_pressed(ord("D")){
+		audio_play_sound(sfx_cursor_in_select, 10, 0)
 		_option_discard = !_option_discard
+	}
 	
 	draw_set_alpha((draw_timer-10)/70)
 	draw_set_colour(_cor_sim)
@@ -454,6 +463,7 @@ function draw_discard(){
 	if keyboard_check_pressed(vk_enter){
 	
 		if _option_discard remove_item(discard)
+		else audio_play_sound(sfx_select, 10, 0)
 		
 		select_item = noone
 		discard = noone
@@ -505,7 +515,10 @@ function draw_examine(){
 		1
 	)
 	
-	if keyboard_check_pressed(vk_enter) or keyboard_check_pressed(vk_escape) examine = noone
+	if keyboard_check_pressed(vk_enter) or keyboard_check_pressed(vk_escape) {
+		audio_play_sound(sfx_confirm, 10, 0)
+		examine = noone
+	}
 
 }
 
@@ -522,6 +535,7 @@ function move_item(){
 		if !_ocupado {
 			
 			if keyboard_check_pressed(vk_enter) {
+				audio_play_sound(sfx_confirm, 10, 0)
 				add_inventario_item(move, [cursor[0], cursor[1]])
 				move = noone
 				exit;
@@ -530,7 +544,8 @@ function move_item(){
 		
 		}
 		else{
-		
+			
+			if keyboard_check_pressed(vk_enter) audio_play_sound(sfx_erro, 10, 0)
 			draw_set_colour(c_red)
 		
 		}
@@ -580,6 +595,7 @@ function combine_item(){
 			combine = noone
 			cursor[0] = old_x
 			cursor[1] = old_y
+			audio_play_sound(sfx_confirm, 10, 0)
 			exit
 		}
 	
@@ -636,7 +652,8 @@ function combine_item(){
 					draw_set_colour(c_green)
 				
 					if keyboard_check_pressed(vk_enter) {
-					
+						
+						audio_play_sound(sfx_confirm, 10, 0)
 						//show_message(global.inventory[cursor[0], cursor[1]].herb)
 					
 						var m1 = combine
@@ -678,7 +695,9 @@ function combine_item(){
 					draw_set_colour(c_green)
 				
 					if keyboard_check_pressed(vk_enter) {
-					
+						
+						audio_play_sound(sfx_confirm, 10, 0)
+						
 						var a1 = global.inventory[cursor[0], cursor[1]].ammo
 						global.inventory[cursor[0], cursor[1]].ammo = combine.ammo 
 
@@ -692,6 +711,12 @@ function combine_item(){
 				}
 				
 			}
+		
+		}
+		
+		if keyboard_check_pressed(vk_enter){
+		
+			audio_play_sound(sfx_erro, 10, 0)
 		
 		}
 		
@@ -806,6 +831,8 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 
 function move_cursor_2(){
 	
+	audio_cursor()
+	
 	var _slot = move
 	if combine != noone _slot = combine
 	
@@ -849,7 +876,9 @@ function move_cursor_2(){
 }
 
 function move_cursor(){
-
+	
+	audio_cursor()
+	
 	var _ow = cursor[0]
 	var _oh = cursor[1]
 
@@ -968,8 +997,11 @@ function rotate(_slot = move, _cancel = false){
 	
 	if cursor[0] + _slot.size[1] > size[0]
 	or cursor[1] + _slot.size[0] > size[1] {
+		audio_play_sound(sfx_erro, 10, 0)
 		if !_cancel exit
 	}
+	
+	audio_play_sound(sfx_confirm, 10, 0)
 	
 	_rotate = !_rotate
 	
@@ -1000,5 +1032,18 @@ function confere_maleta2(){
 	}
 	
 	item_maleta2=false
+
+}
+
+function audio_cursor(){
+
+	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(ord("A"))
+	or keyboard_check_pressed(vk_right) or keyboard_check_pressed(ord("D"))
+	or keyboard_check_pressed(vk_down) or keyboard_check_pressed(ord("S"))
+	or keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")){
+	
+		audio_play_sound(sfx_cursor, 10, 0)
+	
+	}
 
 }
