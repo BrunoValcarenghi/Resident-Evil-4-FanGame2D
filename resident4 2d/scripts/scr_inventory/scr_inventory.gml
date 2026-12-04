@@ -139,11 +139,32 @@ function draw_grid(){
 		}
 	}
 	
+}
+
+function draw_interface(){
+	
+	draw_set_font(f_menu)
 	draw_set_valign(0)
 	draw_set_halign(0)
 	_slot_cursor = global.inventory[cursor[0]][cursor[1]]
-	if is_struct(_slot_cursor) text_border_bw(64, 320, _slot_cursor.nome)
-
+	if is_struct(_slot_cursor) text_border_bw(64, 310, _slot_cursor.nome)
+	
+	draw_set_halign(2)
+	text_border_bw(625, 36, "77.777 ptas")
+	
+	draw_set_valign(0)
+	draw_set_halign(0)
+	text_border_bw(585, 333, "Leon")
+	
+	draw_set_valign(1)
+	draw_set_halign(0)
+	draw_set_font(f_menu_menor)
+	text_border_bw(90, 17, "Keys \n  Treasures")
+	text_border_bw(185, 17, "Wepons \n  Recovery")
+	text_border_bw(285, 17, "Map")
+	text_border_bw(380, 17, "Files")
+	text_border_bw(475, 17, "Exit")
+	
 }
 
 function seleciona_itens(){
@@ -183,7 +204,10 @@ function seleciona_itens(){
 }
 
 function draw_select_item(){
-
+	
+	draw_set_valign(0)
+	draw_set_halign(0)
+	
 	if select_item != noone{
 		
 		var _slot = select_item
@@ -250,7 +274,7 @@ function draw_maleta_secundaria(){
 			
 			_ow = 510 + distance*(i-size[0])
 			_oh = oh + distance*j
-			draw_rectangle(_ow, _oh, _ow+cel, _oh+cel, 0)
+			draw_rectangle(_ow+1, _oh+1, _ow+cel, _oh+cel, 0)
 			
 		}
 	}
