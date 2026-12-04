@@ -265,9 +265,14 @@ function draw_select_item(){
 }
 
 function draw_maleta_secundaria(){
-
-	draw_set_colour(c_green)
-	draw_set_alpha(.25)
+	
+	draw_set_colour(#574749)
+	draw_set_alpha(.9)
+	draw_rectangle(505, oh, 515 + distance * size[2], oh + distance * size[1], 0)
+	
+	
+	draw_set_colour(#9a8c7a)
+	draw_set_alpha(.4)
 
 	for(var i = size[0]; i < size[0] + size[2]; i++){
 		for(var j = 0; j < size[1]; j++){
@@ -512,12 +517,11 @@ function move_item(){
 		
 		if keyboard_check_pressed(vk_backspace) {
 			rotate()
-			_rotate = !_rotate
 		}
 		
 		if keyboard_check_pressed(vk_escape) {
 			
-			if _rotate rotate()
+			if _rotate rotate(move, true)
 			add_inventario_item(move, [old_x, old_y])
 			move = noone
 			cursor[0] = old_x
@@ -923,12 +927,14 @@ function move_cursor(){
 
 }
 	
-function rotate(_slot = move){
+function rotate(_slot = move, _cancel = false){
 	
 	if cursor[0] + _slot.size[1] > size[0]
 	or cursor[1] + _slot.size[0] > size[1] {
-	exit
+		if !_cancel exit
 	}
+	
+	_rotate = !_rotate
 	
 	if _slot.orientation = 0  {
 		_slot.orientation = 270
