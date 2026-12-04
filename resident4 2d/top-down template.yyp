@@ -110,6 +110,7 @@
     {"id":{"name":"spr_blacktail","path":"sprites/spr_blacktail/spr_blacktail.yy",},},
     {"id":{"name":"spr_blank","path":"sprites/spr_blank/spr_blank.yy",},},
     {"id":{"name":"spr_button","path":"sprites/spr_button/spr_button.yy",},},
+    {"id":{"name":"spr_buttons","path":"sprites/spr_buttons/spr_buttons.yy",},},
     {"id":{"name":"spr_case_d","path":"sprites/spr_case_d/spr_case_d.yy",},},
     {"id":{"name":"spr_case_l","path":"sprites/spr_case_l/spr_case_l.yy",},},
     {"id":{"name":"spr_case_m","path":"sprites/spr_case_m/spr_case_m.yy",},},

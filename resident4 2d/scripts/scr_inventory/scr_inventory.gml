@@ -165,6 +165,43 @@ function draw_interface(){
 	text_border_bw(380, 17, "Files")
 	text_border_bw(475, 17, "Exit")
 	
+	draw_set_valign(0)
+	draw_set_halign(0)
+	draw_set_font(f_menu)
+	var _tamanho = 505
+	var _options = ["Confirm", "Cancel", "Rotate"]
+	
+	if move != noone{
+		
+		var _size = 3
+		
+		for(var i = 0; i < _size; i ++){
+			
+			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347,)
+			text_border_bw((_tamanho/(_size+1))*(i+1), 338, _options[i])
+		
+		}
+	
+	}
+	else if combine != noone or select_item != noone{
+	
+		var _size = 2
+		
+		for(var i = 0; i < _size; i ++){
+			
+			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347,)
+			text_border_bw((_tamanho/(_size+1))*(i+1), 338, _options[i])
+		
+		}
+	
+	}
+	else if global.inventory[cursor[0]][cursor[1]] != 0{
+	
+		draw_sprite(spr_buttons, 0, (_tamanho/(1+1))*(0+1)-15, 347,)
+		text_border_bw((_tamanho/(1+1))*(0+1), 338, _options[0])
+	
+	}
+	
 }
 
 function seleciona_itens(){
