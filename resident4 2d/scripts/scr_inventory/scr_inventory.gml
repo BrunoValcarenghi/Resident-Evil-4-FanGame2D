@@ -64,8 +64,8 @@ function inicial_inventario(){
 	
 	//linha vazia
 	
+	add_inventario_item(global.itens[10])
 	add_inventario_item(global.itens[11])
-	add_inventario_item(global.itens[12])
 	add_inventario_item(global.itens[14], [12, 2], true)
 	add_inventario_item(global.itens[13], [12, 4], true)
 	add_inventario_item(global.itens[7])
@@ -132,7 +132,8 @@ function draw_grid(){
 			if i >= size[0] _x = 510 + distance*(i-size[0])
 			
 			draw_inventory_item(_slot, _x, _oh)
-				
+			
+			desenha_equip()
 			desenha_cursor()
 			//desenha_slot_ocupado()
 		
@@ -177,7 +178,7 @@ function draw_interface(){
 		
 		for(var i = 0; i < _size; i ++){
 			
-			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347,)
+			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347)
 			text_border_bw((_tamanho/(_size+1))*(i+1), 338, _options[i])
 		
 		}
@@ -189,7 +190,7 @@ function draw_interface(){
 		
 		for(var i = 0; i < _size; i ++){
 			
-			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347,)
+			draw_sprite(spr_buttons, i, (_tamanho/(_size+1))*(i+1)-15, 347)
 			text_border_bw((_tamanho/(_size+1))*(i+1), 338, _options[i])
 		
 		}
@@ -197,7 +198,7 @@ function draw_interface(){
 	}
 	else if global.inventory[cursor[0]][cursor[1]] != 0{
 	
-		draw_sprite(spr_buttons, 0, (_tamanho/(1+1))*(0+1)-15, 347,)
+		draw_sprite(spr_buttons, 0, (_tamanho/(1+1))*(0+1)-15, 347)
 		text_border_bw((_tamanho/(1+1))*(0+1), 338, _options[0])
 	
 	}
@@ -339,7 +340,7 @@ function remove_item(_item, _x = cursor[0], _y = cursor[1]){
 
 }
 
-//falta coisa aqui
+//falta use
 function item_options(){
 	
 	io_clear()
@@ -362,7 +363,18 @@ function item_options(){
 			break;
 		
 		case "Equip": 
-			show_message("1")
+			
+			audio_play_sound(sfx_equip, 10, 0)
+			
+			for(var i = 0; i < array_length(global.itens); i++){
+			
+				if global.inventory[cursor[0]][cursor[1]].nome = global.itens[i].nome{
+					equiped = i
+					break;
+				}
+			
+			}
+			
 			break;
 		
 		case "Use": 
@@ -585,7 +597,7 @@ function move_item(){
 	
 }
 
-//por enquanto so combina ervas e municao
+//falta combinar partes das armas
 function combine_item(){
 
 	if combine != noone {
@@ -743,7 +755,7 @@ function desenha_cursor(){
 		draw_set_colour(c_yellow)
 		if (cursor[0] = i and cursor[1] = j)
 		or is_array(_slot) and (_slot[0] = cursor[0] and _slot[1] = cursor[1]){
-			draw_set_alpha(.1)
+			draw_set_alpha(.15)
 			
 			draw_rectangle(_x, _oh, _x+cel+2, _oh+cel+2, 0)
 		
@@ -758,6 +770,29 @@ function desenha_cursor(){
 	
 }
 
+function desenha_equip(){
+
+	draw_set_font(f_menu)
+	draw_set_halign(0)
+	draw_set_valign(0)
+	
+	if equiped != noone
+	and is_struct(_slot)
+	and _slot.nome = global.itens[equiped].nome{
+		
+		draw_set_alpha(1)
+		text_border_bw(_x+5, _oh+3, "E")
+		
+		draw_set_alpha(.15)
+		draw_set_colour(c_white)
+		draw_rectangle(_x, _oh, _x+distance*_slot.size[0]-1, _oh+distance*+_slot.size[1]-1, 0)
+		
+	}
+
+	draw_set_alpha(1)
+
+}
+
 function desenha_slot_ocupado(){
 
 	draw_set_colour(c_green)
@@ -769,7 +804,7 @@ function desenha_slot_ocupado(){
 	
 }
 
-//inventario cheio nao add item
+//aqui precisa fazer com que com o inventario cheio nao add item, vai pra maleta secundaria
 function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
 	var _item = variable_clone(_item_global)

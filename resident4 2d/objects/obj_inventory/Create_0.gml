@@ -23,6 +23,8 @@ _rotate = false
 discard = noone
 examine = noone
 
+equiped = noone
+
 zerar_inventario()
 
 inicial_inventario()
