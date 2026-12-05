@@ -1,6 +1,8 @@
 # Resident Evil 4 – 2D Fan Game
     An independent tribute to one of the greatest survival horror games of all time.
 
+ ![Inventory](sprites/leon.gif)  ![Item Organization](sprites/ganado.gif)  ![Gameplay](sprites/ada.gif)
+
 ## About the Project
 
 Resident Evil 4 – 2D Fan Game is an independent fan-made project inspired by the Resident Evil franchise, with the goal of recreating iconic elements of the classic Resident Evil 4 in a 2D experience.  
