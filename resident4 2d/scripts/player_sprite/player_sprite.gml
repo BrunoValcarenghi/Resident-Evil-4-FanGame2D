@@ -37,10 +37,10 @@ function dir_movimento(){
 function dir_mouse(){
 	
 	if state = 2{
-		if (!array_contains(sprites[2], sprite_index)) image_index = 0
+		if (!array_contains(sprites[2][global.equiped], sprite_index)) image_index = 0
 		if image_index >= 1.8 image_index = 2
 	}
-	if (!array_contains(sprites[3], sprite_index) and state = 3) image_index = 0
+	if (!array_contains(sprites[3][global.equiped], sprite_index) and state = 3) image_index = 0
 	
 	var _mouse_dir = point_direction(x, y, obj_cursor.x, obj_cursor.y)
 	

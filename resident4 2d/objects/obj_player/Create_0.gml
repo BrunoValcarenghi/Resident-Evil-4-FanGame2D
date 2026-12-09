@@ -12,8 +12,8 @@ invencible = false;
 invencible_time = 60;
 
 //spd
-wlk = 1;
-run = 1.7;
+wlk = .8;
+run = 1.3;
 spd = wlk
 hsp = 0
 vsp = 0
