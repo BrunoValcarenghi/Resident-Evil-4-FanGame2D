@@ -2,8 +2,10 @@ global.inventory = noone
 
 function zerar_inventario(){
 
-	for(var i = 0; i < size[0] + size[2]; i++){
-		for(var j = 0; j < size[1]; j++){
+	var _inv_size = global.maleta_size
+
+	for(var i = 0; i < _inv_size[0] + _inv_size[2]; i++){
+		for(var j = 0; j < _inv_size[1]; j++){
 			global.inventory[i][j] = 0
 		}
 	}
@@ -818,25 +820,48 @@ function desenha_slot_ocupado(){
 //aqui precisa fazer com que com o inventario cheio nao add item, vai pra maleta secundaria
 function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
+	var _inv_size = global.maleta_size
 	var _item = variable_clone(_item_global)
 	
 	if rotacionar rotate(_item)
 	
 	var _size = _item.size
+	var _foi_maleta2 = false
 	
 	if _slot = noone{
 		
+		// 0) Se for municao, tenta juntar nos stacks ja existentes na maleta principal
+		if _item.type = "ammo"{
+			for(var i = 0; i < _inv_size[0]; i++){
+				for(var j = 0; j < _inv_size[1]; j++){
+					var _atual = global.inventory[i][j]
+					if is_struct(_atual)
+					and _atual.type = "ammo"
+					and _atual.nome = _item.nome
+					and _atual.ammo < _atual.capacity{
+						var _espaco = _atual.capacity - _atual.ammo
+						var _colocar = min(_espaco, _item.ammo)
+						_atual.ammo += _colocar
+						_item.ammo -= _colocar
+						
+						if _item.ammo <= 0 return 1
+					}
+				}
+			}
+		}
+		
 		var _ocupado = false
 		
-		for(var i = 0; i < size[0]; i++){
-			for(var j = 0; j < size[1]; j++){
+		// 1) Tenta encaixar na maleta principal
+		for(var i = 0; i < _inv_size[0]; i++){
+			for(var j = 0; j < _inv_size[1]; j++){
 				
 				_ocupado = false
 				
 				for(var ii = i; ii < i + _size[0]; ii++){
 					for(var jj = j; jj < j + _size[1]; jj++){
 						
-						if jj >= size[1] or ii >= size[0]{
+						if jj >= _inv_size[1] or ii >= _inv_size[0]{
 							_ocupado = true
 							break			
 						}
@@ -851,8 +876,7 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 				
 				if !_ocupado{
 				
-					_slot[0] = i
-					_slot[1] = j
+					_slot = [i, j]
 					break
 				
 				}
@@ -860,10 +884,47 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 			}
 			if !_ocupado break
 		}
+		
+		// 2) Se nao couber na principal, tenta na maleta secundaria (maleta2)
+		if _slot = noone{
+			
+			for(var i = _inv_size[0]; i < _inv_size[0] + _inv_size[2]; i++){
+				for(var j = 0; j < _inv_size[1]; j++){
+					
+					_ocupado = false
+					
+					for(var ii = i; ii < i + _size[0]; ii++){
+						for(var jj = j; jj < j + _size[1]; jj++){
+							
+							if jj >= _inv_size[1] or ii >= _inv_size[0] + _inv_size[2]{
+								_ocupado = true
+								break
+							}
+							
+							if global.inventory[ii][jj] != 0 _ocupado = true
+							
+							if _ocupado break
+						
+						}
+						if _ocupado break
+					}
+					
+					if !_ocupado{
+						_slot = [i, j]
+						_foi_maleta2 = true
+						break
+					}
+					
+				}
+				if !_ocupado break
+			}
+			
+		}
 	
 	}
 	
-	//if _slot = noone show_message("a")
+	// Nao coube nem na principal nem na secundaria
+	if _slot = noone return 0
 	
 	for(var i = _slot[0]; i < _slot[0]+_size[0]; i++){
 		for(var j = _slot[1]; j < _slot[1]+_size[1]; j++){
@@ -872,6 +933,8 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	}
 
 	global.inventory[_slot[0]][_slot[1]] = _item
+	
+	return _foi_maleta2 ? 2 : 1
 
 }
 
@@ -1078,6 +1141,20 @@ function confere_maleta2(){
 	}
 	
 	item_maleta2=false
+
+}
+
+function limpar_maleta2(){
+	
+	var _inv_size = global.maleta_size
+	
+	for(var i = _inv_size[0]; i < _inv_size[0] + _inv_size[2]; i++){
+		for(var j = 0; j < _inv_size[1]; j++){
+			global.inventory[i][j] = 0
+		}
+	}
+	
+	item_maleta2 = false
 
 }
 

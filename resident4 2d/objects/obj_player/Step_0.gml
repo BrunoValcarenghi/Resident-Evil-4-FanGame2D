@@ -1,3 +1,5 @@
+depth = -y
+
 get_input()
 
 player_sprite()

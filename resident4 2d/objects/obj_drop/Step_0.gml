@@ -1,0 +1,28 @@
+depth = -y
+
+alpha_timer+=.1
+if alpha_timer >= 10 alpha_timer = 0
+
+alpha = sin(alpha_timer)/4 +.7
+
+if obj_player.key_interactive and distance_to_object(obj_player) < 10{
+
+	if item != 0{
+		if item.type = "ptas"{
+			global.ptas += item.valor
+			instance_destroy()
+		}
+		else{
+			var _res = add_inventario_item(item)
+			if _res == 1{
+				instance_destroy()
+			}
+			else if _res == 2{
+				instance_destroy()
+				global.room_anterior = room
+				room_goto(rm_inventory)
+			}
+		}
+	}
+	
+}

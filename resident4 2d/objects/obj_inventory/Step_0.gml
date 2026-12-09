@@ -14,6 +14,7 @@ confere_maleta2()
 
 if keyboard_check_pressed(vk_escape) and move = noone and combine = noone and select_item = noone{
 	
+	if item_maleta2 = true limpar_maleta2()
 	room_goto(global.room_anterior)
 	
 }

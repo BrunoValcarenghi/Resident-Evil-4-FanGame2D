@@ -19,3 +19,10 @@ else window_set_fullscreen(false);
 // inicializar variables globales
 // iniciar variaveis globais
 global.volume = 1
+global.maleta = 0
+global.maleta_size = global.maletas[global.maleta][1]
+
+if global.inventory = noone {
+	zerar_inventario()
+	inicial_inventario()
+}

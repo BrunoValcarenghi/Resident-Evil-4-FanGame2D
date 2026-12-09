@@ -1,0 +1,11 @@
+var _municao_pistol_10 = variable_clone(global.itens[10])
+_municao_pistol_10.ammo = 10
+
+possiveis_drops = [
+
+	_municao_pistol_10,
+	{type: "ptas", valor: 500},
+
+]
+
+item_sorteado = possiveis_drops[irandom(array_length(possiveis_drops)-1)]

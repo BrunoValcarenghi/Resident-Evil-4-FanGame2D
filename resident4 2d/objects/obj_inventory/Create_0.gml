@@ -4,8 +4,8 @@ oh = 32
 distance = 32
 cel = 29
 
-maleta = 0
-size = global.maletas[maleta][1]
+maleta = global.maleta
+size = global.maleta_size
 
 item_maleta2 = false
 maleta2 = false
@@ -27,4 +27,7 @@ if global.inventory = noone {
 	zerar_inventario()
 	inicial_inventario()
 }
+
+confere_maleta2()
+if item_maleta2 = true maleta2 = true
 //show_message(global.inventory)

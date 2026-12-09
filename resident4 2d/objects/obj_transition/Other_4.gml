@@ -10,7 +10,7 @@ if global.transition_entrada = -1 and entrada != -1{
 
 if global.transition_entrada != -1{
 	
-	layer_depth("transition", -10000);
+	layer_depth("transition", -10001);
 	
 	entrada = layer_sequence_create(
 		"transition", 
