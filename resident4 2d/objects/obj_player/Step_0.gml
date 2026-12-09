@@ -25,7 +25,12 @@ switch state{
 
 }
 
+if key_inventory {
+	global.room_anterior = room
+	room_goto(rm_inventory)
+}
+
 if !invencible{image_alpha = 1}
 
-if hp < 1 room_restart()
+if global.hp < 1 room_restart()
 

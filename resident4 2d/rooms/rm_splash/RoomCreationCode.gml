@@ -1,1 +1,1 @@
-room_goto(rm_inventory)
+room_goto(Room1)

@@ -11,3 +11,9 @@ else maleta2 = false
 seleciona_itens()
 
 confere_maleta2()
+
+if keyboard_check_pressed(vk_escape) and move = noone and combine = noone and select_item = noone{
+	
+	room_goto(global.room_anterior)
+	
+}

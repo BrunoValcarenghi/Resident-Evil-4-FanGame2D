@@ -14,6 +14,8 @@ key_melee = keyboard_check(vk_space)
 
 key_sprint = keyboard_check(vk_control)
 
+key_inventory = keyboard_check_pressed(vk_escape)
+
 key_interactive = keyboard_check_pressed(ord("E"))
 
 }

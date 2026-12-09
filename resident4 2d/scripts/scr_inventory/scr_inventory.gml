@@ -1,4 +1,4 @@
-global.inventory = []
+global.inventory = noone
 
 function zerar_inventario(){
 
@@ -13,6 +13,15 @@ function zerar_inventario(){
 }
 
 function inicial_inventario(){
+	
+	add_inventario_item(global.itens[0])
+	add_inventario_item(global.itens[15], [3, 0])
+	add_inventario_item(global.itens[10], [4, 0])
+	global.inventory[4][0].ammo = 10
+
+}
+
+function inicial_inventario_baguncado(){
 	
 	add_inventario_item(global.itens[12])
 	add_inventario_item(global.itens[13])
@@ -151,7 +160,7 @@ function draw_interface(){
 	if is_struct(_slot_cursor) text_border_bw(64, 310, _slot_cursor.nome)
 	
 	draw_set_halign(2)
-	text_border_bw(625, 36, "77.777 ptas")
+	text_border_bw(625, 36, string_concat(global.ptas, " ptas"))
 	
 	draw_set_valign(0)
 	draw_set_halign(0)

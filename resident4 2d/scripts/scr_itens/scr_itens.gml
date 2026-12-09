@@ -331,7 +331,7 @@ var _heal = [
 
 ]
 
-global.itens = array_concat(_wepons, _granades, _ammo, _heal)
+global.itens = array_concat( _wepons, _granades, _ammo, _heal)
 
 }
 
