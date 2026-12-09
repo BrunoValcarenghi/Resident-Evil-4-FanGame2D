@@ -32,8 +32,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"player",
-    "path":"folders/sprites/player.yy",
+    "name":"pistol",
+    "path":"folders/sprites/player/pistol.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

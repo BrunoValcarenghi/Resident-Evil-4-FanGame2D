@@ -12,21 +12,25 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"c7c45be8-c742-4eee-aa1e-720e3a6c9cc4","name":"c7c45be8-c742-4eee-aa1e-720e3a6c9cc4","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1ac2818a-0f9b-4148-86f1-a9145d5d97b9","name":"1ac2818a-0f9b-4148-86f1-a9145d5d97b9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"6d50874d-abf8-49f5-880e-181a225d0d2c","name":"6d50874d-abf8-49f5-880e-181a225d0d2c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"58c0c754-d0f7-47ea-a84b-0f64dae3b044","name":"58c0c754-d0f7-47ea-a84b-0f64dae3b044","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"84af1fc8-7fc2-43c1-ad3d-a4fb70832d65","name":"84af1fc8-7fc2-43c1-ad3d-a4fb70832d65","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a1152c29-4c9a-41a9-98fd-726a59b0d7ce","name":"a1152c29-4c9a-41a9-98fd-726a59b0d7ce","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
   "height":48,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"db860dd1-96a7-4567-976e-31b9f8a500c4","blendMode":0,"displayName":"default","isLocked":false,"name":"db860dd1-96a7-4567-976e-31b9f8a500c4","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"88005945-87cc-4880-8b15-49e7fb7c8515","blendMode":0,"displayName":"default","isLocked":false,"name":"88005945-87cc-4880-8b15-49e7fb7c8515","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_player_pistol_idle_t",
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"player",
-    "path":"folders/sprites/player.yy",
+    "name":"pistol",
+    "path":"folders/sprites/player/pistol.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
@@ -49,7 +53,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":1.0,
+    "length":5.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -69,8 +73,20 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c7c45be8-c742-4eee-aa1e-720e3a6c9cc4","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"c5cd02fd-dd0e-4cdf-a22f-7e625d740aec","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1ac2818a-0f9b-4148-86f1-a9145d5d97b9","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"3d3a5ce8-10fa-49ba-be21-12f563da7272","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"6d50874d-abf8-49f5-880e-181a225d0d2c","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"cc9b5c0c-9bf3-44d6-a4ff-0f5b3fe3a655","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"58c0c754-d0f7-47ea-a84b-0f64dae3b044","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a167c093-f2c4-4e76-b066-0d46c181f3ba","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"84af1fc8-7fc2-43c1-ad3d-a4fb70832d65","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"d12a98b4-c6b0-4c28-9bb8-633a25e14a07","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a1152c29-4c9a-41a9-98fd-726a59b0d7ce","path":"sprites/spr_player_pistol_idle_t/spr_player_pistol_idle_t.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"28468163-25e5-4d4c-b7d5-954ce489303e","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

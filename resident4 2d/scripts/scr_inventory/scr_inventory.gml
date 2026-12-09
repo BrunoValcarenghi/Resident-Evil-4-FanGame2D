@@ -18,6 +18,8 @@ function inicial_inventario(){
 	add_inventario_item(global.itens[15], [3, 0])
 	add_inventario_item(global.itens[10], [4, 0])
 	global.inventory[4][0].ammo = 10
+	
+	add_inventario_item(global.itens[1])
 
 }
 
@@ -378,7 +380,7 @@ function item_options(){
 			for(var i = 0; i < array_length(global.itens); i++){
 			
 				if global.inventory[cursor[0]][cursor[1]].nome = global.itens[i].nome{
-					equiped = i
+					global.equiped = i
 					break;
 				}
 			
@@ -785,9 +787,9 @@ function desenha_equip(){
 	draw_set_halign(0)
 	draw_set_valign(0)
 	
-	if equiped != noone
+	if global.equiped != noone
 	and is_struct(_slot)
-	and _slot.nome = global.itens[equiped].nome{
+	and _slot.nome = global.itens[global.equiped].nome{
 		
 		draw_set_alpha(1)
 		text_border_bw(_x+5, _oh+3, "E")

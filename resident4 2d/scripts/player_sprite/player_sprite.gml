@@ -7,7 +7,7 @@ function player_sprite(){
 	if dir[1] = 0 image_xscale = 1
 	if dir[1] = 1 image_xscale = -1
 	
-	sprite_index = sprites[state][dir[0]]
+	sprite_index = sprites[state][global.equiped][dir[0]]
 	
 }
 

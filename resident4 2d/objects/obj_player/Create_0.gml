@@ -5,6 +5,7 @@ trava = false;
 //atributos
 global.hp = 5;
 global.ptas = 0;
+global.equiped = 0
 can_shoot = true;
 shoot_time = 20;
 invencible = false;
@@ -50,37 +51,82 @@ controle_status = function(){
 state = 0
 
 sprites = [
-		
+
 	//idle
-	[
-		spr_player_pistol_idle_d, 
-		spr_player_pistol_idle_sd, 
-		spr_player_pistol_idle_s, 
-		spr_player_pistol_idle_st, 
-		spr_player_pistol_idle_t
+	[	
+		//pistol
+		[
+			spr_player_pistol_idle_d, 
+			spr_player_pistol_idle_sd, 
+			spr_player_pistol_idle_s, 
+			spr_player_pistol_idle_st, 
+			spr_player_pistol_idle_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_idle_d, 
+			spr_player_shotgun_idle_sd, 
+			spr_player_shotgun_idle_s, 
+			spr_player_shotgun_idle_st, 
+			spr_player_shotgun_idle_t
+		],
 	],
 	//walk
-	[
-		spr_player_pistol_walk_d, 
-		spr_player_pistol_walk_sd, 
-		spr_player_pistol_walk_s, 
-		spr_player_pistol_walk_st, 
-		spr_player_pistol_walk_t
+	[	
+		//pistol
+		[
+			spr_player_pistol_walk_d, 
+			spr_player_pistol_walk_sd, 
+			spr_player_pistol_walk_s, 
+			spr_player_pistol_walk_st, 
+			spr_player_pistol_walk_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+		],	
 	],
 	//aim
 	[
-		spr_player_pistol_aim_d, 
-		spr_player_pistol_aim_sd, 
-		spr_player_pistol_aim_s, 
-		spr_player_pistol_aim_st, 
-		spr_player_pistol_aim_t
+		//pistol
+		[
+			spr_player_pistol_aim_d, 
+			spr_player_pistol_aim_sd, 
+			spr_player_pistol_aim_s, 
+			spr_player_pistol_aim_st, 
+			spr_player_pistol_aim_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+		],	
 	],
 	//knife
 	[
-		spr_player_pistol_knife_d, 
-		spr_player_pistol_knife_sd, 
-		spr_player_pistol_knife_s, 
-		spr_player_pistol_knife_st, 
-		spr_player_pistol_knife_t
-	],
+		//pistol
+		[
+			spr_player_pistol_knife_d, 
+			spr_player_pistol_knife_sd, 
+			spr_player_pistol_knife_s, 
+			spr_player_pistol_knife_st, 
+			spr_player_pistol_knife_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+			spr_player_shotgun_walk_sd, 
+		],	
+	]
+	
 ]

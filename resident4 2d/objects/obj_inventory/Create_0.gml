@@ -23,8 +23,6 @@ _rotate = false
 discard = noone
 examine = noone
 
-equiped = noone
-
 if global.inventory = noone {
 	zerar_inventario()
 	inicial_inventario()
