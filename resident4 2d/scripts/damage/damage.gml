@@ -5,7 +5,7 @@ function damage(){
 	
 		obj_player.invencible = true;
 		obj_player.alarm[1] = obj_player.invencible_time;
-		obj_player.hp -= 1;
+		global.hp = max(0, global.hp - 1);
 	
 	}
 
