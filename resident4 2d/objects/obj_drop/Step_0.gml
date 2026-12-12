@@ -5,7 +5,7 @@ if alpha_timer >= 10 alpha_timer = 0
 
 alpha = sin(alpha_timer)/4 +.7
 
-if obj_player.key_interactive and distance_to_object(obj_player) < 10{
+if instance_exists(obj_player) and obj_player.key_interactive and distance_to_object(obj_player) < 10{
 
 	if item != 0{
 		if item.type = "ptas"{

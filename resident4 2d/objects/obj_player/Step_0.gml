@@ -1,5 +1,10 @@
 depth = -y
 
+if keyboard_check_pressed(vk_down) global.hp = clamp(global.hp - 0.5, 0, global.hp_max)
+if keyboard_check_pressed(vk_up)   global.hp = clamp(global.hp + 0.5, 0, global.hp_max)
+if keyboard_check_pressed(vk_left)  { global.hp_max = clamp(global.hp_max - 1, 1, global.hp_limit); global.hp = min(global.hp, global.hp_max) }
+if keyboard_check_pressed(vk_right) { global.hp_max = clamp(global.hp_max + 1, 1, global.hp_limit) }
+
 get_input()
 
 player_sprite()
@@ -34,5 +39,8 @@ if key_inventory {
 
 if !invencible{image_alpha = 1}
 
-if global.hp < 1 room_restart()
+if global.hp <= 0 {
+	global.hp = global.hp_max
+	room_restart()
+}
 

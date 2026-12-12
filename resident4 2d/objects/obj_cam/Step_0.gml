@@ -1,4 +1,4 @@
-if (flw != noone)
+if (instance_exists(flw))
 {
 	
 	xt = flw.x

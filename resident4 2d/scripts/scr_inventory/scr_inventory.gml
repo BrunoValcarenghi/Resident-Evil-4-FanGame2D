@@ -381,6 +381,7 @@ function item_options(){
 			
 				if global.inventory[cursor[0]][cursor[1]].nome = global.itens[i].nome{
 					global.equiped = i
+					global.equiped_slot = [cursor[0], cursor[1]]
 					break;
 				}
 			
@@ -815,7 +816,6 @@ function desenha_slot_ocupado(){
 	
 }
 
-//aqui precisa fazer com que com o inventario cheio nao add item, vai pra maleta secundaria
 function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
 	var _inv_size = global.maleta_size
@@ -1212,13 +1212,43 @@ function draw_vida_hud(_xvida, _yvida){
 	// 3) Moldura e divisorias por cima do arco
 	draw_sprite(spr_vida, 0, _xvida, _yvida)
 	
-	// 4) Barrinha branca (#b3a999) usando spr_blank POR CIMA da moldura indicando global.hp_max
-	var _ang_max = _start_ang - (_total_sweep * _ratio_max)
-	var _bar_len = (_r_outer - _r_inner) / 16
-	var _bar_w   = 2 / 16
-	var _bx = _xvida + lengthdir_x(_r_inner, _ang_max) + lengthdir_x(1, _ang_max + 90)
-	var _by = _yvida + lengthdir_y(_r_inner, _ang_max) + lengthdir_y(1, _ang_max + 90)
-	draw_sprite_ext(spr_blank, 0, _bx, _by, _bar_len, _bar_w, _ang_max, #b3a999, 1)
+	// 4) Barrinha branca pixel-art (spr_vida_barra) POR CIMA da moldura acompanhando a ponta da vida atual (global.hp)
+	// Os frames 0..10 cobrem o octante 180..225 graus (45 graus); espelhamos/rotacionamos em multiplos de 90 graus
+	if (_ratio_hp > 0) {
+		var _ang_hp = 360 - (_total_sweep * _ratio_hp)
+		var _deg = 0
+		var _sy  = 1
+		var _rot = 0
+		
+		if (_ang_hp >= 315) {
+			_deg = 360 - _ang_hp
+			_sy  = -1
+			_rot = 180
+		} else if (_ang_hp >= 270) {
+			_deg = _ang_hp - 270
+			_sy  = 1
+			_rot = 90
+		} else if (_ang_hp >= 225) {
+			_deg = 270 - _ang_hp
+			_sy  = -1
+			_rot = 90
+		} else if (_ang_hp >= 180) {
+			_deg = _ang_hp - 180
+			_sy  = 1
+			_rot = 0
+		} else if (_ang_hp >= 135) {
+			_deg = 180 - _ang_hp
+			_sy  = -1
+			_rot = 0
+		} else {
+			_deg = _ang_hp - 90
+			_sy  = 1
+			_rot = 270
+		}
+		
+		var _barra_frame = clamp(round((_deg / 45) * 10), 0, 10)
+		draw_sprite_ext(spr_vida_barra, _barra_frame, _xvida, _yvida, 1, _sy, _rot, c_white, 1)
+	}
 	
 	// 5) Nome "Leon" na aba (igual no gameplay e no inventario)
 	draw_set_font(f_menu)

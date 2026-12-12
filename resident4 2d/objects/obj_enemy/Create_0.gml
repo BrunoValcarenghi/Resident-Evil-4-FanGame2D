@@ -13,5 +13,7 @@ enum enemy_state{
 }
 
 state = enemy_state.walk
+dir1 = x
+dir2 = y
 alarm[0] = 1
 

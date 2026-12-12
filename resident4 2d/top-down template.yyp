@@ -295,6 +295,7 @@
     {"id":{"name":"spr_striker","path":"sprites/spr_striker/spr_striker.yy",},},
     {"id":{"name":"spr_tileset","path":"sprites/spr_tileset/spr_tileset.yy",},},
     {"id":{"name":"spr_tmp","path":"sprites/spr_tmp/spr_tmp.yy",},},
+    {"id":{"name":"spr_vida_barra","path":"sprites/spr_vida_barra/spr_vida_barra.yy",},},
     {"id":{"name":"spr_vida_fundo","path":"sprites/spr_vida_fundo/spr_vida_fundo.yy",},},
     {"id":{"name":"spr_vida","path":"sprites/spr_vida/spr_vida.yy",},},
     {"id":{"name":"VALCARENGHI","path":"sprites/VALCARENGHI/VALCARENGHI.yy",},},
