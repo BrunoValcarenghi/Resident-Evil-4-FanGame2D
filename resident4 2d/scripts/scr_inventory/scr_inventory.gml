@@ -815,6 +815,7 @@ function desenha_slot_ocupado(){
 	
 }
 
+//aqui precisa fazer com que com o inventario cheio nao add item, vai pra maleta secundaria
 function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
 	var _inv_size = global.maleta_size
@@ -827,7 +828,7 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
 	if _slot = noone{
 		
-		//Se for municao, tenta juntar nos stacks ja existentes na maleta principal
+		// 0) Se for municao, tenta juntar nos stacks ja existentes na maleta principal
 		if _item.type = "ammo"{
 			for(var i = 0; i < _inv_size[0]; i++){
 				for(var j = 0; j < _inv_size[1]; j++){
@@ -849,7 +850,7 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 		
 		var _ocupado = false
 		
-		//Tenta encaixar na maleta principal
+		// 1) Tenta encaixar na maleta principal
 		for(var i = 0; i < _inv_size[0]; i++){
 			for(var j = 0; j < _inv_size[1]; j++){
 				
@@ -882,7 +883,7 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 			if !_ocupado break
 		}
 		
-		//Se nao couber na principal, tenta na maleta secundaria (maleta2)
+		// 2) Se nao couber na principal, tenta na maleta secundaria (maleta2)
 		if _slot = noone{
 			
 			for(var i = _inv_size[0]; i < _inv_size[0] + _inv_size[2]; i++){
@@ -920,7 +921,7 @@ function add_inventario_item(_item_global, _slot = noone, rotacionar = false){
 	
 	}
 	
-	//Nao coube nem na principal nem na secundaria
+	// Nao coube nem na principal nem na secundaria
 	if _slot = noone return 0
 	
 	for(var i = _slot[0]; i < _slot[0]+_size[0]; i++){
@@ -1170,10 +1171,10 @@ function audio_cursor(){
 
 function draw_vida_hud(_xvida, _yvida){
 	
-	//Fundo dos blocos da vida
+	// 1) Fundo dos blocos da vida
 	draw_sprite(spr_vida_fundo, 0, _xvida, _yvida)
 	
-	//Arco colorido da vida atual (fica por baixo da moldura spr_vida)
+	// 2) Arco colorido da vida atual (fica por baixo da moldura spr_vida)
 	var _hp       = clamp(global.hp, 0, global.hp_max)
 	var _hp_max   = clamp(global.hp_max, 1, global.hp_limit)
 	var _hp_limit = max(global.hp_limit, 1)
@@ -1187,6 +1188,7 @@ function draw_vida_hud(_xvida, _yvida){
 	var _total_sweep = 270
 	var _steps = 40
 	
+	// Paleta do jogo: verde #7b7e63, amarelo #cba77a, vermelho #96514b, branco #b3a999
 	var _hp_pct = _hp / _hp_max
 	var _hp_col = #7b7e63
 	if (_hp_pct <= 0.25) {
@@ -1207,10 +1209,10 @@ function draw_vida_hud(_xvida, _yvida){
 		draw_primitive_end()
 	}
 	
-	// Moldura e divisorias por cima do arco
+	// 3) Moldura e divisorias por cima do arco
 	draw_sprite(spr_vida, 0, _xvida, _yvida)
 	
-	// Barrinha branca (#b3a999) usando spr_blank POR CIMA da moldura indicando global.hp_max
+	// 4) Barrinha branca (#b3a999) usando spr_blank POR CIMA da moldura indicando global.hp_max
 	var _ang_max = _start_ang - (_total_sweep * _ratio_max)
 	var _bar_len = (_r_outer - _r_inner) / 16
 	var _bar_w   = 2 / 16
@@ -1218,13 +1220,13 @@ function draw_vida_hud(_xvida, _yvida){
 	var _by = _yvida + lengthdir_y(_r_inner, _ang_max) + lengthdir_y(1, _ang_max + 90)
 	draw_sprite_ext(spr_blank, 0, _bx, _by, _bar_len, _bar_w, _ang_max, #b3a999, 1)
 	
-	// Nome "Leon" na aba (igual no gameplay e no inventario)
+	// 5) Nome "Leon" na aba (igual no gameplay e no inventario)
 	draw_set_font(f_menu)
 	draw_set_valign(0)
 	draw_set_halign(0)
 	text_border_bw(_xvida + 31, _yvida + 8, "Leon")
 	
-	// Municao da arma equipada no centro
+	// 6) Municao da arma equipada no centro
 	if (variable_global_exists("equiped_slot") and global.inventory != noone) {
 		var _weapon = global.inventory[global.equiped_slot[0]][global.equiped_slot[1]]
 		if (is_struct(_weapon) and variable_struct_exists(_weapon, "ammo")) {
