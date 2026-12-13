@@ -46,10 +46,10 @@ sprite_index = spr.idle[facing];
 // --- DROPS DO GANADO 1 ---
 drop_chance = 0.7;
 
-var _ammo_pistol = variable_clone(global.itens[10]);
+var _ammo_pistol = variable_clone(get_item("Handgun Ammo"));
 _ammo_pistol.ammo = 10;
 
-var _ammo_shotgun = variable_clone(global.itens[11]);
+var _ammo_shotgun = variable_clone(get_item("Shotgun Shells"));
 _ammo_shotgun.ammo = 5;
 
 possiveis_drops = [

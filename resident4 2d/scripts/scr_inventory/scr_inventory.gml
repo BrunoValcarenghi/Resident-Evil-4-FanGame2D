@@ -16,83 +16,83 @@ function zerar_inventario(){
 
 function inicial_inventario(){
 	
-	add_inventario_item(global.itens[0])
-	add_inventario_item(global.itens[15], [3, 0])
-	add_inventario_item(global.itens[10], [4, 0])
+	add_inventario_item(get_item("Handgun"))
+	add_inventario_item(get_item("First Aid Spray"), [3, 0])
+	add_inventario_item(get_item("Handgun Ammo"), [4, 0])
 	global.inventory[4][0].ammo = 10
 	
-	add_inventario_item(global.itens[1])
-	add_inventario_item(global.itens[16])
-	add_inventario_item(global.itens[16])
-	add_inventario_item(global.itens[16])
-	add_inventario_item(global.itens[17])
-	add_inventario_item(global.itens[18])
+	add_inventario_item(get_item("Shotgun"))
+	add_inventario_item(get_item("Green herb"))
+	add_inventario_item(get_item("Green herb"))
+	add_inventario_item(get_item("Green herb"))
+	add_inventario_item(get_item("Yellow herb"))
+	add_inventario_item(get_item("Red herb"))
 
 }
 
 function inicial_inventario_baguncado(){
 	
-	add_inventario_item(global.itens[12])
-	add_inventario_item(global.itens[13])
-	add_inventario_item(global.itens[3])
-	add_inventario_item(global.itens[19])
+	add_inventario_item(get_item("TMP Ammo"))
+	add_inventario_item(get_item("Rifle Ammo"))
+	add_inventario_item(get_item("Striker"))
+	add_inventario_item(get_item("Mixed herbs"))
 	global.inventory[0, 4].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
-	add_inventario_item(global.itens[8])
+	add_inventario_item(get_item("Hand Grenade"))
 	
-	add_inventario_item(global.itens[7])
-	add_inventario_item(global.itens[9])
+	add_inventario_item(get_item("Flash Grenade"))
+	add_inventario_item(get_item("Incendiary Grenade"))
 
-	add_inventario_item(global.itens[8])
-	add_inventario_item(global.itens[9])
-	add_inventario_item(global.itens[11])
-	add_inventario_item(global.itens[9], [2, 7], true)
+	add_inventario_item(get_item("Hand Grenade"))
+	add_inventario_item(get_item("Incendiary Grenade"))
+	add_inventario_item(get_item("Shotgun Shells"))
+	add_inventario_item(get_item("Incendiary Grenade"), [2, 7], true)
 	
-	add_inventario_item(global.itens[5])
-	add_inventario_item(global.itens[10])
-	add_inventario_item(global.itens[9], [3, 5], true)
+	add_inventario_item(get_item("TMP"))
+	add_inventario_item(get_item("Handgun Ammo"))
+	add_inventario_item(get_item("Incendiary Grenade"), [3, 5], true)
 	
-	add_inventario_item(global.itens[14])
-	add_inventario_item(global.itens[12])
+	add_inventario_item(get_item("Magnum Ammo"))
+	add_inventario_item(get_item("TMP Ammo"))
 	
-	add_inventario_item(global.itens[8])
-	add_inventario_item(global.itens[13])
-	add_inventario_item(global.itens[19], [5, 5], true)
+	add_inventario_item(get_item("Hand Grenade"))
+	add_inventario_item(get_item("Rifle Ammo"))
+	add_inventario_item(get_item("Mixed herbs"), [5, 5], true)
 	global.inventory[5, 5].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
 	
-	add_inventario_item(global.itens[9])
-	add_inventario_item(global.itens[7])
-	add_inventario_item(global.itens[10], [6, 6], true)
+	add_inventario_item(get_item("Incendiary Grenade"))
+	add_inventario_item(get_item("Flash Grenade"))
+	add_inventario_item(get_item("Handgun Ammo"), [6, 6], true)
 	
-	add_inventario_item(global.itens[2])
-	add_inventario_item(global.itens[8])
-	add_inventario_item(global.itens[11], [7, 4], true)
-	add_inventario_item(global.itens[7])
+	add_inventario_item(get_item("Blacktail"))
+	add_inventario_item(get_item("Hand Grenade"))
+	add_inventario_item(get_item("Shotgun Shells"), [7, 4], true)
+	add_inventario_item(get_item("Flash Grenade"))
 	
-	add_inventario_item(global.itens[11], [8, 2], true)
-	add_inventario_item(global.itens[8])
-	add_inventario_item(global.itens[12], [8, 6], true)
+	add_inventario_item(get_item("Shotgun Shells"), [8, 2], true)
+	add_inventario_item(get_item("Hand Grenade"))
+	add_inventario_item(get_item("TMP Ammo"), [8, 6], true)
 	
-	add_inventario_item(global.itens[7])
-	add_inventario_item(global.itens[14], [9, 4], true)
-	add_inventario_item(global.itens[12], [9, 6], true)
+	add_inventario_item(get_item("Flash Grenade"))
+	add_inventario_item(get_item("Magnum Ammo"), [9, 4], true)
+	add_inventario_item(get_item("TMP Ammo"), [9, 6], true)
 	
-	add_inventario_item(global.itens[19], [10, 0], true)
+	add_inventario_item(get_item("Mixed herbs"), [10, 0], true)
 	global.inventory[10, 0].herb = [spr_mistura2, spr_mistura3, spr_mistura1]
-	add_inventario_item(global.itens[4], [10, 1], true)
+	add_inventario_item(get_item("Rifle (semi-auto)"), [10, 1], true)
 	
 	//linha vazia
 	
-	add_inventario_item(global.itens[10])
-	add_inventario_item(global.itens[11])
-	add_inventario_item(global.itens[14], [12, 2], true)
-	add_inventario_item(global.itens[13], [12, 4], true)
-	add_inventario_item(global.itens[7])
+	add_inventario_item(get_item("Handgun Ammo"))
+	add_inventario_item(get_item("Shotgun Shells"))
+	add_inventario_item(get_item("Magnum Ammo"), [12, 2], true)
+	add_inventario_item(get_item("Rifle Ammo"), [12, 4], true)
+	add_inventario_item(get_item("Flash Grenade"))
 	
-	add_inventario_item(global.itens[13])
-	add_inventario_item(global.itens[6], [13, 3], true)
-	add_inventario_item(global.itens[10])
+	add_inventario_item(get_item("Rifle Ammo"))
+	add_inventario_item(get_item("Broken Butterfly"), [13, 3], true)
+	add_inventario_item(get_item("Handgun Ammo"))
 	
-	add_inventario_item(global.itens[14], [14, 0], true)
+	add_inventario_item(get_item("Magnum Ammo"), [14, 0], true)
 	
 }
 
@@ -723,7 +723,7 @@ function combine_item(){
 					
 						if !is_array(global.inventory[cursor[0], cursor[1]].herb){
 						
-							add_inventario_item(global.itens[19], [cursor[0], cursor[1]])
+							add_inventario_item(get_item("Mixed herbs"), [cursor[0], cursor[1]])
 							global.inventory[cursor[0], cursor[1]].herb = [m1.herb, m2.herb]
 						
 						}
@@ -738,6 +738,7 @@ function combine_item(){
 							array_insert(global.inventory[cursor[0], cursor[1]].options, 1, "Use")
 							
 						global.inventory[cursor[0], cursor[1]].heal = calcular_cura_ervas(global.inventory[cursor[0], cursor[1]].herb)
+						global.inventory[cursor[0], cursor[1]].sell_price = calcular_preco_ervas(global.inventory[cursor[0], cursor[1]].herb)
 							
 						combine = noone
 						exit
