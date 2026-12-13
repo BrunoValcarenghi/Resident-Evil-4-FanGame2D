@@ -22,6 +22,11 @@ function inicial_inventario(){
 	global.inventory[4][0].ammo = 10
 	
 	add_inventario_item(global.itens[1])
+	add_inventario_item(global.itens[16])
+	add_inventario_item(global.itens[16])
+	add_inventario_item(global.itens[16])
+	add_inventario_item(global.itens[17])
+	add_inventario_item(global.itens[18])
 
 }
 
@@ -390,7 +395,29 @@ function item_options(){
 			break;
 		
 		case "Use": 
-			show_message("2")
+			
+			if select_item.type = "heal"{
+			
+				if global.hp >= global.hp_max audio_play_sound(sfx_erro, 10, 0)
+				else {
+					
+					if is_array(select_item.herb) and array_contains(select_item.herb, spr_mistura2){
+
+						if global.hp_max < global.hp_limit {global.hp_max++}
+						
+					}
+					
+					if global.hp + select_item.heal >= global.hp_max {global.hp = global.hp_max}
+					else global.hp += select_item.heal
+					
+					audio_play_sound(sfx_equip, 10, 0)
+					
+					remove_item(select_item)
+					
+				}
+			
+			}
+			
 			break;
 		
 		case "Combine": 
@@ -698,7 +725,9 @@ function combine_item(){
 						if array_contains(global.inventory[cursor[0], cursor[1]].herb, spr_mistura1)
 						and !array_contains(global.inventory[cursor[0], cursor[1]].options, "Use")
 							array_insert(global.inventory[cursor[0], cursor[1]].options, 1, "Use")
-					
+							
+						global.inventory[cursor[0], cursor[1]].heal = m1.heal + m2.heal
+							
 						combine = noone
 						exit
 						
