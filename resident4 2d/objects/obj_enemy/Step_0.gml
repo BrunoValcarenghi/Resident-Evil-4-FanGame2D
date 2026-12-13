@@ -34,6 +34,7 @@ switch (state) {
 			update_facing(point_direction(x, y, obj_player.x, obj_player.y));
 			if (use_spot_anim && !has_spotted && spr.spot[facing] != noone) {
 				has_spotted = true;
+				alertar_proximos();
 				set_state(enemy_state.spot, "spot");
 			} else {
 				has_spotted = true;
@@ -64,6 +65,7 @@ switch (state) {
 			update_facing(point_direction(x, y, obj_player.x, obj_player.y));
 			if (use_spot_anim && !has_spotted && spr.spot[facing] != noone) {
 				has_spotted = true;
+				alertar_proximos();
 				set_state(enemy_state.spot, "spot");
 			} else {
 				has_spotted = true;

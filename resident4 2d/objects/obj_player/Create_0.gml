@@ -12,7 +12,7 @@ if (!variable_global_exists("equiped_slot")) global.equiped_slot = [0, 0];
 can_shoot = true;
 shoot_time = 20;
 invencible = false;
-invencible_time = 60;
+invencible_time = round(0.7 * game_get_speed(gamespeed_fps)); // 0.7s de invencibilidade apos o fim da animacao de hit
 
 //spd
 wlk = .8;
@@ -141,6 +141,7 @@ estado_hit = function() {
 		image_speed = 1;
 		state = player_state.idle;
 		image_index = 0;
+		alarm[1] = invencible_time; // inicia os 0.7s extras para conseguir se afastar
 	}
 };
 

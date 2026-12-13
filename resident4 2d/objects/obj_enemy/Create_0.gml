@@ -31,6 +31,7 @@ spd = spd_walk;
 // Deteccao e patrulha
 detect_range  = 130;
 lose_range    = 260;
+alert_radius  = 180;    // Raio em que outros inimigos sao alertados quando este aponta (spot)
 patrol_radius = 80;
 use_spot_anim = true;   // Se true, toca animacao "spot" na 1a vez que ve o player
 has_spotted   = false;
@@ -149,6 +150,26 @@ move_step = function(_dx, _dy) {
 	}
 	if (!place_meeting(x, y + _dy, obj_col)) {
 		y += _dy;
+	}
+};
+
+// Alerta outros inimigos num raio de distancia quando este entra em "spot" (apontando)
+alertar_proximos = function() {
+	var _ox = x;
+	var _oy = y;
+	var _raio = alert_radius;
+	var _eu = id;
+
+	with (obj_enemy) {
+		if (id != _eu
+		&& (state == enemy_state.idle || state == enemy_state.walk)
+		&& point_distance(x, y, _ox, _oy) <= _raio) {
+			has_spotted = true;
+			if (instance_exists(obj_player)) {
+				update_facing(point_direction(x, y, obj_player.x, obj_player.y));
+			}
+			set_state(enemy_state.chase, "chase");
+		}
 	}
 };
 

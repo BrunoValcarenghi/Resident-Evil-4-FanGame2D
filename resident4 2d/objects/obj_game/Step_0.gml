@@ -16,3 +16,12 @@ if keyboard_check_pressed(ord("F"))
 	}
 	ini_close()
 }
+
+// Animacao suave (lerp) da barra de vida colorida (funciona no gameplay e no inventario)
+if (variable_global_exists("hp") && variable_global_exists("hp_draw")) {
+	if (abs(global.hp_draw - global.hp) < 2) {
+		global.hp_draw = global.hp;
+	} else {
+		global.hp_draw = lerp(global.hp_draw, global.hp, 0.14);
+	}
+}

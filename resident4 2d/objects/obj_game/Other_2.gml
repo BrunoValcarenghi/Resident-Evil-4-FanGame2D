@@ -23,9 +23,10 @@ global.maleta = 0
 global.maleta_size = global.maletas[global.maleta][1]
 
 // Vida estilo RE4 classico 2005 (240 HP por barra; salvar no futuro sistema de save)
-global.hp_limit = 2400; // 10 barras (limite maximo com 20 Ervas Amarelas)
-global.hp_max   = 1200; // 5 barras iniciais (+60 HP por Erva Amarela combinada)
-global.hp       = 1200; // vida atual (Verde > 800 | Amarelo <= 800 | Vermelho <= 400)
+global.hp_limit    = 2400; // 10 barras (limite maximo com 20 Ervas Amarelas)
+global.hp_max      = 1200; // 5 barras iniciais (+60 HP por Erva Amarela combinada)
+global.hp          = 1200; // vida atual (Verde > 800 | Amarelo <= 800 | Vermelho <= 400)
+global.hp_draw     = global.hp; // valor suavizado (lerp) para animar a barra colorida no HUD
 global.ptas = 0;
 global.equiped = 0;
 global.equiped_slot = [0, 0];

@@ -1214,10 +1214,11 @@ function draw_vida_hud(_xvida, _yvida){
 	// 1) Fundo dos blocos da vida
 	draw_sprite(spr_vida_fundo, 0, _xvida, _yvida)
 	
-	// 2) Arco colorido da vida atual (fica por baixo da moldura spr_vida)
-	var _hp       = clamp(global.hp, 0, global.hp_max)
-	var _hp_max   = clamp(global.hp_max, 1, global.hp_limit)
+	// 2) Arco colorido da vida atual (usa hp_draw suavizado por lerp no obj_game; limite maximo e instantaneo)
+	var _hp_val   = variable_global_exists("hp_draw") ? global.hp_draw : global.hp
 	var _hp_limit = max(global.hp_limit, 1)
+	var _hp_max   = clamp(global.hp_max, 1, _hp_limit)
+	var _hp       = clamp(_hp_val, 0, _hp_max)
 	
 	var _ratio_hp  = _hp / _hp_limit
 	var _ratio_max = _hp_max / _hp_limit
