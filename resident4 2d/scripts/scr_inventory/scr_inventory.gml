@@ -537,7 +537,7 @@ function draw_discard(){
 function draw_examine(){
 	
 	if examine = noone exit
-
+	
 	draw_set_colour(#574749)
 	draw_set_alpha(.5)
 	draw_rectangle(0, 0, room_width, room_height, 0)
@@ -546,6 +546,54 @@ function draw_examine(){
 	draw_rectangle(0, 0, room_width, room_height, 0)
 		
 	draw_set_alpha(1)
+	
+	if examine.type = "weapon"{
+		
+		draw_set_colour(#6d574f)
+		draw_rectangle(0, room_height/3 * 2 - 48, room_width, room_height/3 * 2 - 56, 0)
+		draw_set_colour(#8a6f5b)
+		draw_rectangle(0, room_height/3 * 2 - 50, room_width, room_height/3 * 2 - 54, 0)
+		
+		draw_set_colour(#49343d)
+		draw_rectangle(0, room_height/3 * 2 - 48, room_width, room_height, 0)
+		
+		var _stats =[
+		
+			"Firepower",
+			"Firing Speed",
+			"Reload Speed",
+			"Capacity"
+		
+		]
+		
+		
+		draw_set_valign(0)
+		
+		for(var _i = 0; _i < 4; _i++){
+			
+			draw_set_halign(0)
+			
+			var _x = 20 + _i*150
+			var _y = room_height/3 * 2
+
+			text_border_bw(_x, _y - 48, _stats[_i])
+			text_border_bw(_x, _y - 31, "Lv")
+			
+			for(var _j = 0; _j < array_length(examine.upgrades[_i].niveis); _j++){
+			
+				if _j <= examine.upgrades[_i].lvl draw_set_colour(#92868b)
+				else draw_set_colour(#625467)
+				
+				draw_rectangle((_x+23)+_j*13, _y-23, (_x+33)+_j*13, _y-17, 0)
+			
+			}
+			
+			draw_set_halign(2)
+			text_border_bw(5 + (_i+1)*150, _y - 31, examine.upgrades[_i].niveis[examine.upgrades[_i].lvl].value )
+		
+		}
+	
+	}
 	
 	draw_set_colour(#49343d)
 	draw_rectangle(0, room_height/3 * 2, room_width, room_height, 0)
@@ -559,6 +607,9 @@ function draw_examine(){
 	draw_rectangle(0, room_height - 10, room_width, room_height, 0)
 	draw_set_colour(#8a6f5b)
 	draw_rectangle(0, room_height - 8, room_width, room_height - 3, 0)
+	
+	draw_set_valign(0)
+	draw_set_halign(0)
 	
 	text_border_bw(80, room_height/3 * 2 + 5, examine.nome)
 	text_border_bw(70, room_height/3 * 2 + 23, examine.desc)
@@ -581,7 +632,7 @@ function draw_examine(){
 		audio_play_sound(sfx_confirm, 10, 0)
 		examine = noone
 	}
-
+	
 }
 
 function move_item(){
