@@ -279,5 +279,15 @@ switch (state) {
 	}
 }
 
-// Profundidade top-down (mortos ficam atras de personagens de pe)
-depth = (state == enemy_state.dead) ? (-y + 10) : -y;
+// Botao de chute quando o inimigo esta em stagger e o player esta perto
+mostrar_chute = (state == enemy_state.stagger && _player_exists && distance_to_object(obj_player) < 10);
+
+if (mostrar_chute) {
+	desenho_tecla_timer = lerp(desenho_tecla_timer, 20, 0.2);
+} else if (desenho_tecla_timer > 0) {
+	desenho_tecla_timer = lerp(desenho_tecla_timer, 0, 0.25);
+	if (desenho_tecla_timer < 0.2) desenho_tecla_timer = 0;
+}
+
+// Profundidade top-down (caidos em fall e mortos ficam por baixo do player)
+depth = (state == enemy_state.dead || state == enemy_state.fall) ? (-y + 50) : -y;

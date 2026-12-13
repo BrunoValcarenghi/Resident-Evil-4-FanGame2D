@@ -6,6 +6,11 @@ function damage(){
 		obj_player.invencible = true;
 		obj_player.alarm[1] = obj_player.invencible_time;
 		global.hp = max(0, global.hp - 1);
+		
+		if (global.hp > 0) {
+			obj_player.state = player_state.hit;
+			obj_player.image_index = 0;
+		}
 	
 	}
 

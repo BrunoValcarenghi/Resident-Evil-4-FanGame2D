@@ -33,32 +33,148 @@ vsp = 0
 // 1 = image_xscale = -1
 dir = [0, 0]
 
-//states
-// 0 = idle
-// 1 = walk
-// 2 = aim
-// 3 = knife
-// 4 = run
-// 5 = reload
-// 6 = kick
-// 7 = hit
-// 8 = death
-// 9 = danger_idle
-// 10 = danger_walk
+//states (mesmos indices do array sprites abaixo!)
+enum player_state {
+	idle,        // 0
+	walk,        // 1
+	aim,         // 2
+	knife,       // 3
+	run,         // 4
+	reload,      // 5
+	kick,        // 6
+	hit,         // 7
+	death,       // 8
+	danger_idle, // 9
+	danger_walk  // 10
+}
+
+// Configuracao do chute giratorio (RE4 Roundhouse Kick)
+kick_damage      = 2;
+kick_aoe_range   = 44;  // Derruba o alvo e outros inimigos bem proximos!
+kick_hit_frame   = 10;  // Frame exato em que a perna estende no sprite (21 frames)
+kick_anim_speed  = 1.6;
+kick_hit_done    = false;
+kick_target      = noone;
+
+// Busca inimigo proximo pronto para chute (mostrar_chute == true)
+buscar_alvo_chute = function() {
+	var _melhor = noone;
+	var _menor_dist = 99999;
+	with (obj_enemy) {
+		if (mostrar_chute) {
+			var _d = point_distance(x, y, other.x, other.y);
+			if (_d < _menor_dist) {
+				_menor_dist = _d;
+				_melhor = id;
+			}
+		}
+	}
+	return _melhor;
+};
+
+// Inicia o chute giratorio no inimigo em stagger
+iniciar_chute = function(_alvo) {
+	state = player_state.kick;
+	kick_target = _alvo;
+	kick_hit_done = false;
+	hsp = 0;
+	vsp = 0;
+	image_index = 0;
+	image_speed = kick_anim_speed;
+	invencible = true; // i-frames durante o chute igual no RE4
+	dir_angulo(point_direction(x, y, _alvo.x, _alvo.y));
+	key_interactive = false; // evita pegar drop no chao no mesmo aperto de E
+};
+
+// Executa o estado de chute giratorio
+estado_chute = function() {
+	image_speed = kick_anim_speed;
+
+	// Pequeno avanco no impulso antes do impacto
+	if (image_index >= 5 && image_index < kick_hit_frame && instance_exists(kick_target)) {
+		var _ang = point_direction(x, y, kick_target.x, kick_target.y);
+		var _step_x = lengthdir_x(0.6, _ang);
+		var _step_y = lengthdir_y(0.6, _ang);
+		if (!place_meeting(x + _step_x, y, obj_col)) x += _step_x;
+		if (!place_meeting(x, y + _step_y, obj_col)) y += _step_y;
+	}
+
+	// Frame de impacto: acerta o alvo e derruba inimigos em area (AoE)
+	if (!kick_hit_done && image_index >= kick_hit_frame) {
+		kick_hit_done = true;
+		var _px = x;
+		var _py = y;
+		var _dmg = kick_damage;
+		var _aoe = kick_aoe_range;
+		var _alvo = kick_target;
+		var _acertou = false;
+
+		with (obj_enemy) {
+			if (state != enemy_state.dead) {
+				var _d = point_distance(x, y, _px, _py);
+				if (id == _alvo || _d <= _aoe) {
+					take_damage(_dmg, _px, _py, 0, true); // knockdown = true -> fall -> get_up / dead!
+					_acertou = true;
+				}
+			}
+		}
+
+		if (_acertou) {
+			shake(8);
+		}
+	}
+
+	// Fim da animacao de chute (protegido contra wrap quando image_speed > 1)
+	if (image_index + image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps)) >= image_number) {
+		image_speed = 1;
+		kick_target = noone;
+		if (alarm[1] <= 0) invencible = false;
+		state = player_state.idle;
+		image_index = 0;
+	}
+};
+
+// Executa reacao de dano (state = hit)
+estado_hit = function() {
+	image_speed = 1.2;
+	if (image_index + image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps)) >= image_number) {
+		image_speed = 1;
+		state = player_state.idle;
+		image_index = 0;
+	}
+};
 
 controle_status = function(){
 	
-	//aim idle e walk
-	if key_aim state = 2
-	else if hsp != 0 or vsp != 0 state = 1
-	else state = 0
+	// Chute giratorio (E perto de inimigo em stagger)
+	if (key_interactive) {
+		var _alvo_chute = buscar_alvo_chute();
+		if (_alvo_chute != noone) {
+			iniciar_chute(_alvo_chute);
+			exit;
+		}
+	}
 	
-	//facada
-	if state = 2 and key_melee state = 3
+	var _em_perigo = (global.hp / max(global.hp_max, 1)) <= 0.25;
+	
+	// Aim, run, walk/danger_walk e idle/danger_idle
+	if (key_aim) {
+		state = player_state.aim;
+	} else if (hsp != 0 || vsp != 0) {
+		if (key_sprint) state = player_state.run;
+		else state = _em_perigo ? player_state.danger_walk : player_state.walk;
+	} else {
+		state = _em_perigo ? player_state.danger_idle : player_state.idle;
+	}
+	
+	// Facada
+	if (state == player_state.aim && key_melee) {
+		state = player_state.knife;
+	}
 
 }
 
-state = 0
+state = player_state.idle
 
 sprites = [
 

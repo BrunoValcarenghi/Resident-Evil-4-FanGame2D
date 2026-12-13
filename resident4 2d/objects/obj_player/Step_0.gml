@@ -7,40 +7,58 @@ if keyboard_check_pressed(vk_right) { global.hp_max = clamp(global.hp_max + 1, 1
 
 get_input()
 
-player_sprite()
+switch (state) {
 
-switch state{
-	
-	case 1:
-		controle_status()
+	case player_state.idle:
+	case player_state.walk:
+	case player_state.run:
+	case player_state.danger_idle:
+	case player_state.danger_walk:
 		move_col()
-		break;
-		
-	case 2:
 		controle_status()
-		shoot()
 		break;
-		
-	case 3:
+
+	case player_state.aim:
+		hsp = 0
+		vsp = 0
+		controle_status()
+		if (state == player_state.aim) shoot()
+		break;
+
+	case player_state.knife:
+		hsp = 0
+		vsp = 0
 		facada()
 		break;
-		
+
+	case player_state.kick:
+		estado_chute()
+		break;
+
+	case player_state.hit:
+		hsp = 0
+		vsp = 0
+		estado_hit()
+		break;
+
 	default:
-		controle_status()
 		move_col()
+		controle_status()
 		break;
 
 }
 
-if key_inventory {
+player_sprite()
+
+// So abre inventario se nao estiver no meio de uma acao travada (chute/facada/hit)
+if (key_inventory && state != player_state.kick && state != player_state.knife && state != player_state.hit) {
 	global.room_anterior = room
 	room_goto(rm_inventory)
 }
 
-if !invencible{image_alpha = 1}
+if (!invencible) { image_alpha = 1 }
 
-if global.hp <= 0 {
+if (global.hp <= 0) {
 	global.hp = global.hp_max
 	room_restart()
 }
-

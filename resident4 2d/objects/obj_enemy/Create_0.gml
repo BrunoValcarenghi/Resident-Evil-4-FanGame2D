@@ -83,7 +83,8 @@ dir2  = y;
 alarm[0] = irandom_range(40, 100);
 
 // para desenho
-desenho_tecla_timer = 0.1
+desenho_tecla_timer = 0;
+mostrar_chute = false;
 
 // Tabela de sprites por animacao [d, sd, st] (preenchida nos filhos)
 spr = {

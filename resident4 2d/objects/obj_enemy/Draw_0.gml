@@ -5,16 +5,9 @@ if (hit_flash > 0 && state != enemy_state.dead) {
 	draw_self();
 }
 
-// botao para bater
-if (state = enemy_state.stagger) and distance_to_object(obj_player) < 10{
-	
-	if desenho_tecla_timer < 20 desenho_tecla_timer *= 1.1
-	draw_set_alpha(desenho_tecla_timer/10)
-	draw_sprite(spr_buttons, 3, x, y-desenho_tecla_timer)
-	
-	draw_set_alpha(1)
-	
-	if state != enemy_state.stagger desenho_tecla_timer = 0
-
+// Botao para chutar
+if (desenho_tecla_timer > 0.5) {
+	draw_set_alpha(clamp(desenho_tecla_timer / 10, 0, 1));
+	draw_sprite(spr_buttons, 3, x, y - desenho_tecla_timer);
+	draw_set_alpha(1);
 }
-else desenho_tecla_timer = .1
