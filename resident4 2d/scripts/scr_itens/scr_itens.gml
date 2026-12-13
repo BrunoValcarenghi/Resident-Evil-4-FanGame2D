@@ -261,7 +261,7 @@ var _heal = [
 		margin: 0,
 		options: [o[0], o[2], o[4], o[5]],
 		
-		heal: 10
+		heal: 2400
 		
 	},
 	
@@ -277,7 +277,7 @@ var _heal = [
 		
 		herb: spr_mistura1,
 		
-		heal: 1
+		heal: 600
 		
 	},
 	
@@ -309,7 +309,7 @@ var _heal = [
 		
 		herb: spr_mistura3,
 		
-		heal: 3
+		heal: 0
 		
 	},
 	

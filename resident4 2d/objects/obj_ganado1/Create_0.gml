@@ -1,9 +1,10 @@
 // Herda toda a base de IA, combate, stagger, queda e drops do obj_enemy
 event_inherited();
 
-// --- ATRIBUTOS DO GANADO 1 (machado corpo a corpo) ---
-max_hp = 5;
-hp     = max_hp;
+// --- ATRIBUTOS DO GANADO 1 (machado corpo a corpo - valores RE4 2005) ---
+max_hp        = 750; // ~5 tiros de Handgun base (150 cada) ou 2 tiros de Shotgun de perto
+hp            = max_hp;
+damage_amount = 300; // Machadada = 300 HP (1.25 barras; 4 golpes matam Leon com 5 barras)
 
 spd_walk  = 0.5;
 spd_chase = 1.15;

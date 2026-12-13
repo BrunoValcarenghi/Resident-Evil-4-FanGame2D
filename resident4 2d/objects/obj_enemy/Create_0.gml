@@ -19,9 +19,10 @@ enum enemy_state {
 	dead        // Morto no chao (fade out e destroy)
 }
 
-// --- ATRIBUTOS BASE (sobrescrever nos filhos) ---
-max_hp = 5;
+// --- ATRIBUTOS BASE (sobrescrever nos filhos; escala RE4 2005: 1.0 firepower = 150 dmg) ---
+max_hp = 750;
 hp = max_hp;
+damage_amount = 300; // 1.25 barras de dano base (Rank neutro do RE4)
 
 spd_walk  = 0.55;
 spd_chase = 1.15;
@@ -156,7 +157,7 @@ on_melee_hit = function() {
 	if (instance_exists(obj_player)) {
 		var _d = point_distance(x, y, obj_player.x, obj_player.y);
 		if (_d <= attack_hit_range && !obj_player.invencible) {
-			damage();
+			damage(damage_amount);
 			return true;
 		}
 	}

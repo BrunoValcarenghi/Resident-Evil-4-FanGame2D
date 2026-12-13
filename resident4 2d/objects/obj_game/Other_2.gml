@@ -22,10 +22,10 @@ global.volume = 1
 global.maleta = 0
 global.maleta_size = global.maletas[global.maleta][1]
 
-// Vida estilo RE4 classico (salvar no futuro sistema de save)
-global.hp_limit = 10; // limite maximo possivel do arco (com ervas amarelas)
-global.hp_max = 5;    // vida maxima atual (barra branca)
-global.hp = 5;        // vida atual (preenchimento verde/amarelo/vermelho)
+// Vida estilo RE4 classico 2005 (240 HP por barra; salvar no futuro sistema de save)
+global.hp_limit = 2400; // 10 barras (limite maximo com 20 Ervas Amarelas)
+global.hp_max   = 1200; // 5 barras iniciais (+60 HP por Erva Amarela combinada)
+global.hp       = 1200; // vida atual (Verde > 800 | Amarelo <= 800 | Vermelho <= 400)
 global.ptas = 0;
 global.equiped = 0;
 global.equiped_slot = [0, 0];

@@ -3,8 +3,8 @@ trava = false;
 
 //attributes
 //atributos
-if (!variable_global_exists("hp_limit")) global.hp_limit = 10;
-if (!variable_global_exists("hp_max"))   global.hp_max = 5;
+if (!variable_global_exists("hp_limit")) global.hp_limit = 2400;
+if (!variable_global_exists("hp_max"))   global.hp_max = 1200;
 if (!variable_global_exists("hp"))       global.hp = global.hp_max;
 if (!variable_global_exists("ptas"))         global.ptas = 0;
 if (!variable_global_exists("equiped"))      global.equiped = 0;
@@ -48,8 +48,8 @@ enum player_state {
 	danger_walk  // 10
 }
 
-// Configuracao do chute giratorio (RE4 Roundhouse Kick)
-kick_damage      = 2;
+// Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
+kick_damage      = 300;
 kick_aoe_range   = 44;  // Derruba o alvo e outros inimigos bem proximos!
 kick_hit_frame   = 10;  // Frame exato em que a perna estende no sprite (21 frames)
 kick_anim_speed  = 1.6;
@@ -155,7 +155,7 @@ controle_status = function(){
 		}
 	}
 	
-	var _em_perigo = (global.hp / max(global.hp_max, 1)) <= 0.25;
+	var _em_perigo = (global.hp <= 400); // Estado critico RE4 classico (abaixo de ~1.66 barras)
 	
 	// Aim, run, walk/danger_walk e idle/danger_idle
 	if (key_aim) {

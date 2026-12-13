@@ -397,18 +397,29 @@ function item_options(){
 		case "Use": 
 			
 			if select_item.type = "heal"{
-			
-				if global.hp >= global.hp_max audio_play_sound(sfx_erro, 10, 0)
-				else {
+				
+				var _tem_amarela = (variable_struct_exists(select_item, "herb")
+					and is_array(select_item.herb)
+					and array_contains(select_item.herb, spr_mistura2))
+				
+				var _pode_aumentar_max = (_tem_amarela and global.hp_max < global.hp_limit)
+				var _pode_curar = (global.hp < global.hp_max)
+				
+				if !_pode_curar and !_pode_aumentar_max {
+					audio_play_sound(sfx_erro, 10, 0)
+				} else {
 					
-					if is_array(select_item.herb) and array_contains(select_item.herb, spr_mistura2){
-
-						if global.hp_max < global.hp_limit {global.hp_max++}
-						
+					// Cada Erva Amarela combinada aumenta 60 HP (0.25 barra) ate 2400 HP (10 barras)
+					if _pode_aumentar_max {
+						global.hp_max = min(global.hp_max + 60, global.hp_limit)
 					}
 					
-					if global.hp + select_item.heal >= global.hp_max {global.hp = global.hp_max}
-					else global.hp += select_item.heal
+					var _cura = select_item.heal
+					if variable_struct_exists(select_item, "herb") and is_array(select_item.herb) {
+						_cura = calcular_cura_ervas(select_item.herb)
+					}
+					
+					global.hp = min(global.hp + _cura, global.hp_max)
 					
 					audio_play_sound(sfx_equip, 10, 0)
 					
@@ -726,7 +737,7 @@ function combine_item(){
 						and !array_contains(global.inventory[cursor[0], cursor[1]].options, "Use")
 							array_insert(global.inventory[cursor[0], cursor[1]].options, 1, "Use")
 							
-						global.inventory[cursor[0], cursor[1]].heal = m1.heal + m2.heal
+						global.inventory[cursor[0], cursor[1]].heal = calcular_cura_ervas(global.inventory[cursor[0], cursor[1]].herb)
 							
 						combine = noone
 						exit
@@ -1217,12 +1228,12 @@ function draw_vida_hud(_xvida, _yvida){
 	var _total_sweep = 270
 	var _steps = 40
 	
-	// Paleta do jogo: verde #7b7e63, amarelo #cba77a, vermelho #96514b, branco #b3a999
-	var _hp_pct = _hp / _hp_max
+	// Paleta do jogo com faixas exatas do RE4 classico (2005):
+	// Verde (> 800 HP / ~3.33 barras) | Amarelo (<= 800 HP) | Vermelho (<= 400 HP / ~1.66 barras)
 	var _hp_col = #7b7e63
-	if (_hp_pct <= 0.25) {
+	if (_hp <= 400) {
 		_hp_col = #96514b
-	} else if (_hp_pct <= 0.5) {
+	} else if (_hp <= 800) {
 		_hp_col = #cba77a
 	}
 	
@@ -1263,6 +1274,18 @@ function draw_vida_hud(_xvida, _yvida){
 	}
 	
 	draw_set_colour(c_white)
+}
+
+function calcular_cura_ervas(_herbs){
+	// Valores exatos do Resident Evil 4 (2005):
+	// G = 600 | G+G = 1300 | G+G+G = 2400 (Full) | G+R = 2400 (Full) | G+Y = 600 (+60 max) | G+R+Y = 2400 (+60 max)
+	var _verdes   = array_count(_herbs, spr_mistura1)
+	var _tem_verm = array_contains(_herbs, spr_mistura3)
+	
+	if (_verdes <= 0) return 0
+	if (_tem_verm || _verdes >= 3) return 2400
+	if (_verdes == 2) return 1300
+	return 600
 }
 
 function draw_vida_marcador(_spr, _xvida, _yvida, _ratio, _total_sweep){

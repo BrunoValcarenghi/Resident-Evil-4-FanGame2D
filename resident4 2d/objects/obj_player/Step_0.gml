@@ -1,9 +1,9 @@
 depth = -y
 
-if keyboard_check_pressed(vk_down) global.hp = clamp(global.hp - 0.5, 0, global.hp_max)
-if keyboard_check_pressed(vk_up)   global.hp = clamp(global.hp + 0.5, 0, global.hp_max)
-if keyboard_check_pressed(vk_left)  { global.hp_max = clamp(global.hp_max - 1, 1, global.hp_limit); global.hp = min(global.hp, global.hp_max) }
-if keyboard_check_pressed(vk_right) { global.hp_max = clamp(global.hp_max + 1, 1, global.hp_limit) }
+if keyboard_check_pressed(vk_down) global.hp = clamp(global.hp - 120, 0, global.hp_max)
+if keyboard_check_pressed(vk_up)   global.hp = clamp(global.hp + 120, 0, global.hp_max)
+if keyboard_check_pressed(vk_left)  { global.hp_max = clamp(global.hp_max - 60, 240, global.hp_limit); global.hp = min(global.hp, global.hp_max) }
+if keyboard_check_pressed(vk_right) { global.hp_max = clamp(global.hp_max + 60, 240, global.hp_limit) }
 
 get_input()
 
