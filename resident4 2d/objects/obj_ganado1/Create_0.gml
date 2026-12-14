@@ -39,6 +39,7 @@ spr = {
 	chase_hit: [spr_ganado_chase_hit_d, spr_ganado_chase_hit_sd, spr_ganado_chase_hit_st],
 	stagger:   [spr_ganado_stagger_d,   spr_ganado_stagger_sd,   spr_ganado_stagger_st],
 	fall:      [spr_ganado_fall_d,      spr_ganado_fall_sd,      spr_ganado_fall_st],
+	headshot:  [spr_ganado_headshot_d,  spr_ganado_headshot_sd,  spr_ganado_headshot_st],
 	get_up:    [spr_ganado_get_up_d,    spr_ganado_get_up_sd,    spr_ganado_get_up_st]
 };
 

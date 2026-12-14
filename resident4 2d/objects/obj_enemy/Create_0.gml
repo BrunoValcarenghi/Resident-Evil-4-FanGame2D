@@ -37,6 +37,11 @@ push_mass  = 1.0;
 vel_x      = 0;
 vel_y      = 0;
 
+// Hitbox da cabeca relativa a (x, y) para tiros na cabeca / critico (cada filho pode ajustar)
+head_box          = { left: -7, right: 7, top: -16, bottom: -5 };
+headshot_dmg_mult = 1.5;  // Bonus de dano ao acertar a cabeca (quando nao da critico letal)
+can_be_insta_crit = true; // Inimigos comuns podem tomar critico letal na cabeca; futuros bosses usam false
+
 // Deteccao e patrulha
 detect_range       = 250;
 lose_range         = 600;
@@ -83,6 +88,8 @@ down_duration = 45;       // Tempo deitado antes de levantar (quando derrubado v
 down_timer    = 0;
 dead_timer    = 300;      // Tempo no chao antes de sumir ao morrer
 is_dying      = false;
+head_exploded = false;    // True quando morre com a cabeca estourada (usa spr.headshot)
+head_spurt_done = false;
 drop_spawned  = false;
 
 hit_flash = 0;
@@ -178,6 +185,7 @@ spr = {
 	chase_hit: [noone, noone, noone],
 	stagger:   [noone, noone, noone],
 	fall:      [noone, noone, noone],
+	headshot:  [noone, noone, noone],
 	get_up:    [noone, noone, noone]
 };
 
@@ -317,8 +325,46 @@ spawn_drop = function() {
 	instance_create_layer(x, y, _target_layer, obj_drop, { item: _drop_item });
 };
 
+// Verifica se um projetil (other) atingiu a hitbox da cabeca do inimigo
+// _permitir_inicio_queda = true permite upgrade de headshot quando um pellet da mesma rajada acabou de iniciar a queda (frames 0..2)
+acertou_cabeca = function(_proj, _permitir_inicio_queda = false) {
+	if (state == enemy_state.dead || head_exploded) return false;
+	if (state == enemy_state.fall) {
+		if (!_permitir_inicio_queda || image_index >= 3) return false;
+	}
+	if (!is_struct(head_box)) return false;
+
+	var _hl = x + head_box.left;
+	var _ht = y + head_box.top;
+	var _hr = x + head_box.right;
+	var _hb = y + head_box.bottom;
+
+	if (rectangle_in_rectangle(_proj.bbox_left, _proj.bbox_top, _proj.bbox_right, _proj.bbox_bottom, _hl, _ht, _hr, _hb) > 0) {
+		return true;
+	}
+
+	// Pequena checagem a frente (ate 6px na direcao do tiro) para nao perder headshots diagonais pela velocidade da bala
+	for (var _step = 3; _step <= 6; _step += 3) {
+		var _px = _proj.x + lengthdir_x(_step, _proj.direction);
+		var _py = _proj.y + lengthdir_y(_step, _proj.direction);
+		if (point_in_rectangle(_px, _py, _hl, _ht, _hr, _hb)) {
+			return true;
+		}
+	}
+	return false;
+};
+
+// Dispara particulas de sangue (ef_blood / ef_blood_head) reaproveitando um unico particle system (sem leak)
+spawn_sangue = function(_asset, _px, _py) {
+	if (!variable_global_exists("ps_blood_fx") || !part_system_exists(global.ps_blood_fx)) {
+		global.ps_blood_fx = part_system_create();
+		part_system_depth(global.ps_blood_fx, -9000);
+	}
+	part_particles_burst(global.ps_blood_fx, _px, _py, _asset);
+};
+
 // Recebe dano (tiro, faca, chute, granada, etc.)
-take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = false) {
+take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = false, _head_pop = false, _hit_x = x, _hit_y = y, _eh_headshot = false) {
 	if (state == enemy_state.dead) exit;
 	if (state == enemy_state.fall && is_dying) exit;
 
@@ -326,6 +372,16 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 
 	hp -= _dmg;
 	hit_flash = 8;
+
+	// Particulas de sangue (ef_blood no corpo, ef_blood_head na cabeca / head pop)
+	if (_head_pop) {
+		spawn_sangue(ef_blood_head, x, y - 10);
+		spawn_sangue(ef_blood_head, x + random_range(-3, 3), y - 12);
+	} else if (_eh_headshot) {
+		spawn_sangue(ef_blood_head, _hit_x, _hit_y);
+	} else {
+		spawn_sangue(ef_blood, _hit_x, _hit_y);
+	}
 
 	// Se estiver em pe, aplica empurrao e vira pro atacante; caido/levantando nao gira nem trava animacao
 	if (!_no_chao_ou_levantando) {
@@ -344,6 +400,19 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 		hp = 0;
 		is_dying = true;
 		has_spotted = true;
+
+		if (_head_pop) {
+			head_exploded = true;
+			head_spurt_done = false;
+			// Sem cabeca: corta qualquer fala atual em vez de gritar "Lord Saddler"
+			if (voice_sound_id != -1 && audio_is_playing(voice_sound_id)) {
+				audio_stop_sound(voice_sound_id);
+			}
+			var _anim_morte = (spr.headshot[facing] != noone) ? "headshot" : "fall";
+			set_state(enemy_state.fall, _anim_morte);
+			exit;
+		}
+
 		tocar_voz(sfx_death_voice_list, 0.95, true, 260);
 		if (state == enemy_state.fall) {
 			// Ja estava deitado no chao: morre direto sem reiniciar a animacao de queda

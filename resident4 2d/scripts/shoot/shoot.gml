@@ -56,18 +56,91 @@ function shoot(){
 		
 		var _ox = x;
 		var _oy = y;
+		var _base_dir = point_direction(x, y, mouse_x, mouse_y);
+		var _crit_chance = variable_struct_exists(_weapon, "head_crit_chance") ? _weapon.head_crit_chance : 0.05;
+		if (variable_struct_exists(_weapon, "exclusive_active")
+		&& _weapon.exclusive_active
+		&& is_struct(_weapon.exclusive)
+		&& variable_struct_exists(_weapon.exclusive, "crit_mult")) {
+			_crit_chance = clamp(_crit_chance * _weapon.exclusive.crit_mult, 0, 0.95);
+		}
 		
-		with instance_create_layer(x, y, "shoot", obj_shoot){
-			direction       = point_direction(x, y, mouse_x, mouse_y)
-			image_angle     = direction
-			speed           = 6
-			dmg             = _dmg
-			weapon_category = _cat
-			no_dropoff      = _no_dropoff
-			pierce_left     = _pierce
-			hit_list        = []
-			origin_x        = _ox
-			origin_y        = _oy
+		if (_cat == "shotgun") {
+			// Perfil da escopeta (Shotgun / Riot Gun / Striker) com dano unico por disparo (hit_list compartilhada)
+			var _spread      = variable_struct_exists(_weapon, "shotgun_spread")      ? _weapon.shotgun_spread      : 18;
+			var _pellets     = variable_struct_exists(_weapon, "shotgun_pellets")     ? _weapon.shotgun_pellets     : 6;
+			var _close_range = variable_struct_exists(_weapon, "shotgun_close_range") ? _weapon.shotgun_close_range : 95;
+			var _far_ratio   = variable_struct_exists(_weapon, "shotgun_far_ratio")   ? _weapon.shotgun_far_ratio   : 0.75;
+			var _shot_hits      = [];
+			var _shot_head_hits = [];
+			
+			// 1) Projetil central principal (spr_shoot normal, mais rapido para priorizar o acerto central/cabeca)
+			with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+				direction           = _base_dir;
+				image_angle         = direction;
+				speed               = 7.0;
+				dmg                 = _dmg;
+				dmg_mult            = 1.0;
+				weapon_category     = _cat;
+				no_dropoff          = _no_dropoff;
+				shotgun_close_range = _close_range;
+				shotgun_far_ratio   = _far_ratio;
+				head_crit_chance    = _crit_chance;
+				pierce_left         = _pierce;
+				hit_list            = _shot_hits;
+				head_hit_list       = _shot_head_hits;
+				is_pellet           = false;
+				origin_x            = _ox;
+				origin_y            = _oy;
+			}
+			
+			// 2) Projeteis menores de dispersao (spr_blank com mesma cor #49343d do spr_shoot) cobrindo o cone lateral
+			for (var _p = 0; _p < _pellets; _p++) {
+				var _t = (_pellets > 1) ? ((_p / (_pellets - 1)) * 2 - 1) : 0; // -1 .. +1
+				// Evita sobrepor exatamente o centro (0)
+				if (abs(_t) < 0.12) _t = (_p mod 2 == 0) ? 0.25 : -0.25;
+				var _ang_off = (_t * _spread) + random_range(-_spread * 0.12, _spread * 0.12);
+				var _edge_factor = clamp(1 - abs(_t) * 0.22, 0.75, 0.95); // Lateral da um pouco menos de dano que o centro
+				
+				with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+					sprite_index        = spr_blank;
+					image_blend         = #49343d; // Mesma cor do spr_shoot
+					image_xscale        = 0.20;    // ~3px (menor que o 5x3 do spr_shoot)
+					image_yscale        = 0.13;    // ~2px
+					direction           = _base_dir + _ang_off;
+					image_angle         = direction;
+					speed               = random_range(5.4, 6.0);
+					dmg                 = _dmg;
+					dmg_mult            = _edge_factor;
+					weapon_category     = _cat;
+					no_dropoff          = _no_dropoff;
+					shotgun_close_range = _close_range;
+					shotgun_far_ratio   = _far_ratio;
+					head_crit_chance    = _crit_chance;
+					pierce_left         = 1;
+					hit_list            = _shot_hits;      // Compartilhada: dano unico por disparo
+					head_hit_list       = _shot_head_hits; // Permite upgrade para headshot se o tiro central chegar logo apos um pellet
+					is_pellet           = true;
+					origin_x            = _ox;
+					origin_y            = _oy;
+				}
+			}
+		} else {
+			with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+				direction        = _base_dir;
+				image_angle      = direction;
+				speed            = 6;
+				dmg              = _dmg;
+				dmg_mult         = 1.0;
+				weapon_category  = _cat;
+				no_dropoff       = _no_dropoff;
+				head_crit_chance = _crit_chance;
+				pierce_left      = _pierce;
+				hit_list         = [];
+				is_pellet        = false;
+				origin_x         = _ox;
+				origin_y         = _oy;
+			}
 		}
 		
 	}

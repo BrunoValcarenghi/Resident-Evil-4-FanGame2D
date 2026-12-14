@@ -109,6 +109,13 @@ var _wepons = [
 		buy_price: 20000,
 		sell_price: 10000,
 
+		// Perfil RE4 2005 (Shotgun inicial: dispersao media, 8.0 -> 6.0 = 75% de longe, 38% critico na cabeca)
+		shotgun_spread: 18,
+		shotgun_pellets: 6,
+		shotgun_close_range: 95,
+		shotgun_far_ratio: 0.75,
+		head_crit_chance: 0.38,
+
 		exclusive_active: false,
 
 		// 0 = Firepower | 1 = Firing Speed | 2 = Reload Speed | 3 = Capacity
@@ -258,6 +265,13 @@ var _wepons = [
 
 		buy_price: 43000,
 		sell_price: 21500,
+
+		// Perfil RE4 2005 (Striker: dispersao muito aberta Wide-Shot, cano curto, 12.0 -> 4.0 = 33.3% de longe, 38% critico na cabeca)
+		shotgun_spread: 32,
+		shotgun_pellets: 8,
+		shotgun_close_range: 70,
+		shotgun_far_ratio: 0.333,
+		head_crit_chance: 0.38,
 
 		exclusive_active: false,
 
@@ -780,6 +794,13 @@ var _wepons = [
 
 		buy_price: 32000,
 		sell_price: 16000,
+
+		// Perfil RE4 2005 (Riot Gun: dispersao fechada/concentrada, 10.0 -> 8.0 = 80% de longe, 38% critico na cabeca)
+		shotgun_spread: 10,
+		shotgun_pellets: 6,
+		shotgun_close_range: 110,
+		shotgun_far_ratio: 0.80,
+		head_crit_chance: 0.38,
 
 		exclusive_active: false,
 

@@ -318,7 +318,14 @@ switch (state) {
 	// FALL: caindo no chao (se is_dying -> dead; senao -> espera e get_up)
 	// ------------------------------------------------------------------------
 	case enemy_state.fall: {
-		sprite_index = get_anim_sprite("fall");
+		var _fall_key = (head_exploded && spr.headshot[facing] != noone) ? "headshot" : "fall";
+		sprite_index = get_anim_sprite(_fall_key);
+
+		// Segundo jato de sangue do pescoco enquanto desaba sem cabeca
+		if (head_exploded && !head_spurt_done && image_index >= 3) {
+			head_spurt_done = true;
+			spawn_sangue(ef_blood_head, x, y - 6);
+		}
 
 		if (image_index >= image_number - 1) {
 			image_index = image_number - 1;
