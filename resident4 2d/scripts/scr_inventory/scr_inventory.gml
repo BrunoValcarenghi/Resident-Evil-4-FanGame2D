@@ -618,9 +618,7 @@ function draw_item_showcase_base(_item, _vx, _vy, _vw, _vh, _mostrar_stats = fal
 		if (variable_struct_exists(_item, "spr") && sprite_exists(_item.spr)) {
 			_spr = _item.spr
 		} else if (variable_struct_exists(_item, "type") && _item.type == "ptas") {
-			_spr = spr_drop
-			_tamanho = 2.0
-			_blend = #cba77a
+			_spr = spr_ptas_small
 		}
 	}
 	
