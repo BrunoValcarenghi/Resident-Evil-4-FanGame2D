@@ -42,7 +42,7 @@ patrol_radius    = 80;
 use_spot_anim    = true; // Se true, toca animacao "spot" na 1a vez que ve o player ou ao chamar outros
 has_spotted      = false;
 spot_cooldown    = 0;
-spot_cooldown_max = 420; // ~7s entre apontadas para nao spammar fala/animacao
+spot_cooldown_max = 300; // ~5s entre apontadas para nao spammar fala/animacao
 
 // Ataque corpo a corpo (melee)
 attack_range           = 24;
@@ -101,7 +101,7 @@ sfx_hit_voice_list   = []; // Grunhidos de dor / reacoes ao levar dano
 sfx_death_voice_list = []; // Gritos de morte / "Lord Saddler..." ao morrer
 
 step_sfx_timer  = irandom_range(10, 26);
-voice_timer     = irandom_range(360, 720); // ~6s a 12s entre falas aleatorias
+voice_timer     = irandom_range(90, 240); // ~1.5s a 4s iniciais ao entrar em combate
 voice_sound_id  = -1; // Evita o mesmo inimigo falar duas frases por cima uma da outra
 
 // Cooldown global compartilhado entre inimigos para evitar varios gritando ao mesmo tempo em grupo
@@ -202,10 +202,10 @@ set_state = function(_new_state, _anim_key = "") {
 	} else if (_new_state == enemy_state.walk_chase) {
 		walk_chase_timer = irandom_range(round(1.5 * _fps), round(2.8 * _fps)); // 1.5s a 2.8s andando antes de correr de novo
 	} else if (_new_state == enemy_state.spot) {
-		tocar_voz(sfx_spot_list, 1.0, true, 360, 1400, true); // Apontando pode falar de longe, mas evita varios gritando juntos
+		tocar_voz(sfx_spot_list, 1.0, true, 360, 900, true); // Apontando pode falar de longe, mas evita varios gritando juntos
 	} else if (_new_state == enemy_state.attack) {
 		attack_swing_played = false;
-		if (random(1) < 0.45) tocar_voz(sfx_attack_list, 0.9, false, 100, 600, false);
+		if (random(1) < 0.55) tocar_voz(sfx_attack_list, 0.9, false, 100, 250, false);
 	} else if (_new_state == enemy_state.fall) {
 		fall_thud_played = false;
 	}
@@ -342,8 +342,8 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 	}
 
 	// Grunhido de dor ao levar tiro (somente perto do player, sem cortar sfx_impact)
-	if (random(1) < 0.45) {
-		tocar_voz(sfx_hit_voice_list, 0.85, false, 100, 350, false);
+	if (random(1) < 0.55) {
+		tocar_voz(sfx_hit_voice_list, 0.85, false, 100, 200, false);
 	}
 
 	// Derrubado vivo (ex: shotgun de perto ou chute do Leon)

@@ -198,7 +198,7 @@ switch (state) {
 
 		// Aponta para chamar outros inimigos em idle/walk OU aleatoriamente para provocar/falar frase
 		if (use_spot_anim && spot_cooldown <= 0 && spr.spot[facing] != noone) {
-			if (tem_inimigo_para_alertar() || (_dist_player > attack_range + 16 && random(1) < 0.0009)) {
+			if (tem_inimigo_para_alertar() || (_dist_player > attack_range + 16 && random(1) < 0.0014)) {
 				spot_cooldown = irandom_range(spot_cooldown_max, spot_cooldown_max * 2);
 				set_state(enemy_state.spot, "spot");
 				break;
@@ -374,12 +374,15 @@ switch (state) {
 }
 
 // Frases aleatorias do inimigo apenas quando estiver a <= 100px do player (e fora de idle/morto)
-if (_player_exists && _dist_player <= 100 && state != enemy_state.idle && state != enemy_state.dead && !(state == enemy_state.fall && is_dying)) {
+if (state != enemy_state.idle && state != enemy_state.dead && !(state == enemy_state.fall && is_dying)) {
 	if (array_length(sfx_voice_list) > 0) {
-		voice_timer--;
-		if (voice_timer <= 0) {
-			tocar_voz(sfx_voice_list, 0.85, false, 100, irandom_range(2600, 4500), false);
-			voice_timer = irandom_range(420, 840); // ~7s a 14s entre frases aleatorias
+		if (voice_timer > 0) voice_timer--;
+		if (voice_timer <= 0 && _player_exists && _dist_player <= 100) {
+			if (tocar_voz(sfx_voice_list, 0.85, false, 100, irandom_range(1600, 2800), false) != -1) {
+				voice_timer = irandom_range(210, 420); // ~3.5s a 7s apos realmente falar
+			} else {
+				voice_timer = irandom_range(45, 90); // Outro do grupo falou agora; tenta de novo em breve
+			}
 		}
 	}
 }
