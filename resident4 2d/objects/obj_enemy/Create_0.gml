@@ -322,17 +322,19 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 	if (state == enemy_state.dead) exit;
 	if (state == enemy_state.fall && is_dying) exit;
 
+	var _no_chao_ou_levantando = (state == enemy_state.fall || state == enemy_state.get_up);
+
 	hp -= _dmg;
 	hit_flash = 8;
 
-	// Empurrao na direcao oposta ao impacto
-	var _kb_dir = point_direction(_from_x, _from_y, x, y);
-	var _kb_force = _knockdown ? 3.5 : 2.0;
-	kb_x = lengthdir_x(_kb_force, _kb_dir);
-	kb_y = lengthdir_y(_kb_force, _kb_dir);
-
-	// Olha na direcao de quem atirou
-	update_facing(point_direction(x, y, _from_x, _from_y));
+	// Se estiver em pe, aplica empurrao e vira pro atacante; caido/levantando nao gira nem trava animacao
+	if (!_no_chao_ou_levantando) {
+		var _kb_dir = point_direction(_from_x, _from_y, x, y);
+		var _kb_force = _knockdown ? 3.5 : 2.0;
+		kb_x = lengthdir_x(_kb_force, _kb_dir);
+		kb_y = lengthdir_y(_kb_force, _kb_dir);
+		update_facing(point_direction(x, y, _from_x, _from_y));
+	}
 
 	audio_escolher(sfx_hit_list, 0.85, 0.92, 1.08);
 	shake(_knockdown ? 6 : 4);
@@ -343,13 +345,26 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 		is_dying = true;
 		has_spotted = true;
 		tocar_voz(sfx_death_voice_list, 0.95, true, 260);
-		set_state(enemy_state.fall, "fall");
+		if (state == enemy_state.fall) {
+			// Ja estava deitado no chao: morre direto sem reiniciar a animacao de queda
+			state = enemy_state.dead;
+			image_index = image_number - 1;
+			image_speed = 0;
+			spawn_drop();
+		} else {
+			set_state(enemy_state.fall, "fall");
+		}
 		exit;
 	}
 
-	// Grunhido de dor ao levar tiro (somente perto do player, sem cortar sfx_impact)
+	// Grunhido de dor ao levar tiro/golpe (somente perto do player, sem cortar sfx_impact)
 	if (random(1) < 0.55) {
 		tocar_voz(sfx_hit_voice_list, 0.85, false, 100, 200, false);
+	}
+
+	// Se ja estava caido ou levantando, sofre o dano sem interromper nem reiniciar a animacao
+	if (_no_chao_ou_levantando) {
+		exit;
 	}
 
 	// Derrubado vivo (ex: shotgun de perto ou chute do Leon)
@@ -359,11 +374,6 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 		stagger_meter = 0;
 		down_timer = down_duration;
 		set_state(enemy_state.fall, "fall");
-		exit;
-	}
-
-	// Se ja estava caido ou levantando, sofre o dano sem interromper a queda
-	if (state == enemy_state.fall || state == enemy_state.get_up) {
 		exit;
 	}
 

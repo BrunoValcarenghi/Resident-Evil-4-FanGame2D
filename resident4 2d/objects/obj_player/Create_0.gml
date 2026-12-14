@@ -55,6 +55,17 @@ enum player_state {
 	danger_run   // 11
 }
 
+// Configuracao da facada (precisa estar mirando; dano RE4 classico = 1.0 firepower = 150 HP)
+knife_damage     = 150;
+knife_range      = 34;  // Alcance leve na frente do Leon
+knife_half_angle = 58;  // Arco horizontal amplo (~116 graus) para acertar varios inimigos
+knife_hit_start  = 4;
+knife_hit_end    = 7;
+knife_anim_speed = 1.6;
+knife_hit_list   = [];
+knife_dir        = 0;
+knife_stagger	 = .5;
+
 // Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
 kick_damage      = 300;
 kick_aoe_range   = 35;  // Derruba o alvo e outros inimigos bem proximos!
@@ -246,10 +257,14 @@ controle_status = function(){
 		state = _em_perigo ? player_state.danger_idle : player_state.idle;
 	}
 	
-	// Facada
+	// Facada (precisa estar mirando, igual no RE4 classico)
 	if (state == player_state.aim && key_melee) {
 		state = player_state.knife;
 		image_index = 0;
+		image_speed = knife_anim_speed;
+		knife_hit_list = [];
+		knife_dir = point_direction(x, y, mouse_x, mouse_y);
+		dir_angulo(knife_dir);
 		audio_escolher([sfx_knife_slash_1, sfx_knife_slash_2], 0.85, 0.94, 1.06);
 	}
 

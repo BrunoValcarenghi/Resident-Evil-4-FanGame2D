@@ -97,7 +97,7 @@ function dir_mouse(){
 	}
 	if (state == player_state.knife && !array_contains(sprites[player_state.knife][_wpn], sprite_index)) {
 		image_index = 0
-		image_speed = 1
+		image_speed = knife_anim_speed
 	}
 	
 	if (instance_exists(obj_cursor)) {

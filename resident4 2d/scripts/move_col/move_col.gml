@@ -106,9 +106,10 @@ function entidade_tem_colisao(_inst) {
 		return true;
 	}
 
-	// Inimigos caidos no chao (fall) ou mortos (dead) ou apontar (spot) nao bloqueiam passagem
+	// Inimigos caidos no chao (fall) ou mortos (dead) ou apontar (spot) ou sttager nao bloqueiam passagem
 	if (object_is_ancestor(_inst.object_index, obj_enemy) || _inst.object_index == obj_enemy) {
-		if (_inst.state == enemy_state.fall || _inst.state == enemy_state.dead || _inst.state == enemy_state.spot) return false;
+		if (_inst.state == enemy_state.fall || _inst.state == enemy_state.dead 
+		|| _inst.state == enemy_state.spot || _inst.state == enemy_state.stagger) return false;
 		return true;
 	}
 
