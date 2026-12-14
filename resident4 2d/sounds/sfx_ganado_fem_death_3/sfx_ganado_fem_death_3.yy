@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"sfx_ganado_fem_death_3",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":1.691519,
+  "exportDir":"",
+  "name":"sfx_ganado_fem_death_3",
+  "parent":{
+    "name":"female",
+    "path":"folders/sfx/ganado/female.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"sfx_ganado_fem_death_3.wav",
+  "volume":1.0,
+}

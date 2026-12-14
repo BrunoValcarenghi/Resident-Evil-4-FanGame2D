@@ -8,15 +8,17 @@
 enum enemy_state {
 	idle,
 	walk,
-	spot,       // Alerta / Apontando ao ver o player pela 1a vez
-	chase,      // Perseguindo o player
-	attack,     // Ataque corpo a corpo
-	ranged,     // Ataque a distancia (pronto para arremessadores de machado!)
-	hit,        // Reacao curta ao levar tiro (idle_hit ou chase_hit)
-	stagger,    // Cambaleando / atordoado (janela pro chute do Leon)
-	fall,       // Caindo no chao (vivo ou morrendo)
-	get_up,     // Levantando do chao (quando caiu vivo)
-	dead        // Morto no chao (fade out e destroy)
+	spot,         // Alerta / Apontando ao ver o player pela 1a vez
+	chase,        // Correndo atras do player
+	walk_chase,   // Andando em direcao ao player (sprite walk, velocidade intermediaria)
+	attack,       // Ataque corpo a corpo
+	attack_pause, // Pausa de 0.5s a 1s apos atacar
+	ranged,       // Ataque a distancia (pronto para arremessadores de machado!)
+	hit,          // Reacao curta ao levar tiro (idle_hit ou chase_hit)
+	stagger,      // Cambaleando / atordoado (janela pro chute do Leon)
+	fall,         // Caindo no chao (vivo ou morrendo)
+	get_up,       // Levantando do chao (quando caiu vivo)
+	dead          // Morto no chao (fade out e destroy)
 }
 
 // --- ATRIBUTOS BASE (sobrescrever nos filhos; escala RE4 2005: 1.0 firepower = 150 dmg) ---
@@ -24,17 +26,23 @@ max_hp = 750;
 hp = max_hp;
 damage_amount = 300; // 1.25 barras de dano base (Rank neutro do RE4)
 
-spd_walk  = 0.55;
-spd_chase = 1.15;
+spd_walk       = 0.50;
+spd_walk_chase = 0.72; // Velocidade intermediaria andando atras do player
+spd_chase      = 1.35; // Sprint rapido em rajadas mais longas
 spd = spd_walk;
 
 // Deteccao e patrulha
-detect_range  = 130;
-lose_range    = 260;
-alert_radius  = 180;    // Raio em que outros inimigos sao alertados quando este aponta (spot)
-patrol_radius = 80;
-use_spot_anim = true;   // Se true, toca animacao "spot" na 1a vez que ve o player
-has_spotted   = false;
+detect_range       = 130;
+lose_range         = 260;
+walk_chase_range   = 65;  // Perto do Leon diminui do sprint para o walk_chase
+chase_timer        = 0;   // Duracao maxima da rajada de chase antes de voltar pra walk_chase
+walk_chase_timer   = 0;   // Tempo em walk_chase antes de poder dar outra rajada de chase
+alert_radius     = 180;  // Raio em que outros inimigos sao alertados quando este aponta (spot)
+patrol_radius    = 80;
+use_spot_anim    = true; // Se true, toca animacao "spot" na 1a vez que ve o player ou ao chamar outros
+has_spotted      = false;
+spot_cooldown    = 0;
+spot_cooldown_max = 420; // ~7s entre apontadas para nao spammar fala/animacao
 
 // Ataque corpo a corpo (melee)
 attack_range           = 24;
@@ -44,6 +52,11 @@ attack_hit_frame_end   = 11;
 attack_cooldown_max    = 45;
 attack_cooldown        = 0;
 attack_hit_done        = false;
+attack_swing_played    = false;
+fall_thud_played       = false;
+attack_pause_min       = round(0.5 * game_get_speed(gamespeed_fps)); // 0.5s
+attack_pause_max       = round(1.0 * game_get_speed(gamespeed_fps)); // 1.0s
+attack_pause_timer     = 0;
 
 // Ataque a distancia (pronto para inimigos que arremessam machado/projeteis)
 can_ranged          = false;
@@ -74,6 +87,65 @@ kb_y = 0;
 // Drops (cada filho configura sua tabela)
 drop_chance = 0.7;
 possiveis_drops = [];
+
+// Sons do inimigo (cada filho pode sobrescrever com vozes proprias!)
+sfx_hit_list         = [sfx_impact];
+sfx_death_list       = [sfx_body_fall_1, sfx_body_fall_2]; // Som do corpo batendo no chao ao cair
+sfx_swing_list       = []; // Whoosh da arma ao golpear (ex: machado)
+sfx_melee_hit_list   = []; // Som do golpe acertando o Leon
+sfx_step_list        = [sfx_leon_step_1, sfx_leon_step_2, sfx_leon_step_3];
+sfx_spot_list        = []; // Vozes ao apontar ("Un forastero!", "Ahi esta!", etc.)
+sfx_attack_list      = []; // Grunhidos curtos ao atacar
+sfx_voice_list       = []; // Frases aleatorias durante o combate ("Detras de ti!", etc.)
+sfx_hit_voice_list   = []; // Grunhidos de dor / reacoes ao levar dano
+sfx_death_voice_list = []; // Gritos de morte / "Lord Saddler..." ao morrer
+
+step_sfx_timer  = irandom_range(10, 26);
+voice_timer     = irandom_range(360, 720); // ~6s a 12s entre falas aleatorias
+voice_sound_id  = -1; // Evita o mesmo inimigo falar duas frases por cima uma da outra
+
+// Cooldown global compartilhado entre inimigos para evitar varios gritando ao mesmo tempo em grupo
+if (!variable_global_exists("enemy_next_voice_ms")) global.enemy_next_voice_ms = 0;
+if (!variable_global_exists("enemy_next_spot_ms"))  global.enemy_next_spot_ms  = 0;
+
+// Helper para tocar voz do inimigo com atenuacao de distancia e controle de grupo
+// _grupo_gap_ms > 0 impede outros inimigos de falarem por cima durante esse intervalo (em ms)
+tocar_voz = function(_lista, _vol = 0.9, _interromper = false, _max_dist = 100, _grupo_gap_ms = 0, _eh_spot = false) {
+	if (!is_array(_lista) || array_length(_lista) <= 0) return -1;
+	if (!_interromper && voice_sound_id != -1 && audio_is_playing(voice_sound_id)) return -1;
+
+	// Controle de grupo para evitar varios ganados falando/gritando ao mesmo tempo
+	if (_grupo_gap_ms > 0) {
+		var _agora = current_time;
+		if (_eh_spot) {
+			if (_agora < global.enemy_next_spot_ms) return -1;
+		} else {
+			if (_agora < global.enemy_next_voice_ms) return -1;
+		}
+	}
+
+	var _atten = 1;
+	if (instance_exists(obj_player)) {
+		var _d = point_distance(x, y, obj_player.x, obj_player.y);
+		if (_d > _max_dist) return -1;
+		_atten = clamp(1 - (_d / max(_max_dist * 1.4, 140)), 0.25, 1);
+	}
+	if (_interromper && voice_sound_id != -1 && audio_is_playing(voice_sound_id)) {
+		audio_stop_sound(voice_sound_id);
+	}
+	voice_sound_id = audio_escolher(_lista, _vol * _atten, 0.95, 1.05);
+
+	if (_grupo_gap_ms > 0 && voice_sound_id != -1) {
+		if (_eh_spot) {
+			global.enemy_next_spot_ms = current_time + _grupo_gap_ms;
+			// Tambem segura falas aleatorias do grupo logo apos um spot
+			global.enemy_next_voice_ms = max(global.enemy_next_voice_ms, current_time + _grupo_gap_ms);
+		} else {
+			global.enemy_next_voice_ms = current_time + _grupo_gap_ms;
+		}
+	}
+	return voice_sound_id;
+};
 
 // Direcao: 0 = down (_d), 1 = side-down (_sd), 2 = side-top (_st)
 facing = 0;
@@ -124,6 +196,19 @@ set_state = function(_new_state, _anim_key = "") {
 	state = _new_state;
 	image_index = 0;
 	image_speed = 1;
+	var _fps = game_get_speed(gamespeed_fps);
+	if (_new_state == enemy_state.chase) {
+		chase_timer = irandom_range(round(4.0 * _fps), round(7.5 * _fps)); // 4s ate 7.5s correndo (ou ate chegar perto do player)
+	} else if (_new_state == enemy_state.walk_chase) {
+		walk_chase_timer = irandom_range(round(1.5 * _fps), round(2.8 * _fps)); // 1.5s a 2.8s andando antes de correr de novo
+	} else if (_new_state == enemy_state.spot) {
+		tocar_voz(sfx_spot_list, 1.0, true, 360, 1400, true); // Apontando pode falar de longe, mas evita varios gritando juntos
+	} else if (_new_state == enemy_state.attack) {
+		attack_swing_played = false;
+		if (random(1) < 0.45) tocar_voz(sfx_attack_list, 0.9, false, 100, 600, false);
+	} else if (_new_state == enemy_state.fall) {
+		fall_thud_played = false;
+	}
 	if (_anim_key != "") {
 		var _s = get_anim_sprite(_anim_key);
 		if (_s != noone) sprite_index = _s;
@@ -153,6 +238,25 @@ move_step = function(_dx, _dy) {
 	}
 };
 
+// Verifica se existe algum outro inimigo por perto que ainda nao viu o player
+tem_inimigo_para_alertar = function() {
+	var _ox = x;
+	var _oy = y;
+	var _raio = alert_radius;
+	var _eu = id;
+	var _achou = false;
+
+	with (obj_enemy) {
+		if (id != _eu
+		&& (state == enemy_state.idle || state == enemy_state.walk)
+		&& point_distance(x, y, _ox, _oy) <= _raio) {
+			_achou = true;
+			break;
+		}
+	}
+	return _achou;
+};
+
 // Alerta outros inimigos num raio de distancia quando este entra em "spot" (apontando)
 alertar_proximos = function() {
 	var _ox = x;
@@ -178,6 +282,9 @@ on_melee_hit = function() {
 	if (instance_exists(obj_player)) {
 		var _d = point_distance(x, y, obj_player.x, obj_player.y);
 		if (_d <= attack_hit_range && !obj_player.invencible) {
+			if (array_length(sfx_melee_hit_list) > 0) {
+				audio_escolher(sfx_melee_hit_list, 0.85, 0.92, 1.08);
+			}
 			damage(damage_amount);
 			return true;
 		}
@@ -221,7 +328,7 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 	// Olha na direcao de quem atirou
 	update_facing(point_direction(x, y, _from_x, _from_y));
 
-	audio_random(sfx_damage);
+	audio_escolher(sfx_hit_list, 0.85, 0.92, 1.08);
 	shake(_knockdown ? 6 : 4);
 
 	// Morte
@@ -229,8 +336,14 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 		hp = 0;
 		is_dying = true;
 		has_spotted = true;
+		tocar_voz(sfx_death_voice_list, 0.95, true, 260);
 		set_state(enemy_state.fall, "fall");
 		exit;
+	}
+
+	// Grunhido de dor ao levar tiro (somente perto do player, sem cortar sfx_impact)
+	if (random(1) < 0.45) {
+		tocar_voz(sfx_hit_voice_list, 0.85, false, 100, 350, false);
 	}
 
 	// Derrubado vivo (ex: shotgun de perto ou chute do Leon)
@@ -249,7 +362,7 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 	}
 
 	// Acumula stagger (ex: 2 tiros entra em cambaleando -> janela pro chute)
-	hit_from_combat = (has_spotted || state == enemy_state.chase || state == enemy_state.attack || state == enemy_state.ranged);
+	hit_from_combat = (has_spotted || state == enemy_state.chase || state == enemy_state.walk_chase || state == enemy_state.attack || state == enemy_state.attack_pause || state == enemy_state.ranged);
 	has_spotted = true;
 	stagger_meter += _stagger_power;
 

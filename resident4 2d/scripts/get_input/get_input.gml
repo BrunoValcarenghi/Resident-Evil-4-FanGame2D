@@ -17,5 +17,6 @@ key_sprint = keyboard_check(vk_control)
 key_inventory = keyboard_check_pressed(vk_escape)
 
 key_interactive = keyboard_check_pressed(ord("E"))
+key_reload = keyboard_check_pressed(ord("R"))
 
 }

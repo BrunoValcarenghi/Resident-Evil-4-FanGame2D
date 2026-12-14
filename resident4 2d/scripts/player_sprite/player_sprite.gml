@@ -10,6 +10,7 @@ function player_sprite(){
 	|| state == player_state.run
 	|| state == player_state.danger_idle
 	|| state == player_state.danger_walk) {
+		image_speed = 1
 		dir_movimento()
 	}
 	
@@ -81,11 +82,21 @@ function dir_mouse(){
 	var _wpn = clamp(global.equiped, 0, array_length(sprites[state]) - 1)
 	
 	if (state == player_state.aim) {
-		if (!array_contains(sprites[player_state.aim][_wpn], sprite_index)) image_index = 0
-		if (image_index >= 1.8) image_index = 2
+		if (!array_contains(sprites[player_state.aim][_wpn], sprite_index)) {
+			image_index = 0
+			image_speed = 1
+		}
+		if (!can_shoot) {
+			// Segura antes do ultimo frame enquanto ainda estiver no cooldown do tiro
+			if (image_index >= 1.99) image_index = 1.99
+		} else {
+			image_speed = 1
+			if (image_index >= 2) image_index = 2
+		}
 	}
 	if (state == player_state.knife && !array_contains(sprites[player_state.knife][_wpn], sprite_index)) {
 		image_index = 0
+		image_speed = 1
 	}
 	
 	if (instance_exists(obj_cursor)) {

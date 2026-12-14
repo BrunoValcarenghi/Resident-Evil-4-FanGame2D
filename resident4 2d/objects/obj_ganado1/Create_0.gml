@@ -6,8 +6,9 @@ max_hp        = 750; // ~5 tiros de Handgun base (150 cada) ou 2 tiros de Shotgu
 hp            = max_hp;
 damage_amount = 300; // Machadada = 300 HP (1.25 barras; 4 golpes matam Leon com 5 barras)
 
-spd_walk  = 0.5;
-spd_chase = 1.15;
+spd_walk       = 0.50;
+spd_walk_chase = 0.72;
+spd_chase      = 1.35;
 
 detect_range  = 130;
 lose_range    = 260;
@@ -42,6 +43,64 @@ spr = {
 };
 
 sprite_index = spr.idle[facing];
+
+// --- SONS E VOZES DO GANADO 1 (Aldeao Homem - RE4 2005) ---
+sfx_swing_list     = [sfx_axe_swing_1, sfx_axe_swing_2];
+sfx_melee_hit_list = [sfx_axe_hit];
+
+sfx_spot_list = [
+	sfx_ganado_spot_un_forastero,
+	sfx_ganado_spot_ahi_esta,
+	sfx_ganado_spot_a_por_el,
+	sfx_ganado_spot_agarrenlo,
+	sfx_ganado_spot_cogedlo,
+	sfx_ganado_spot_matalo,
+	sfx_ganado_spot_intruso
+];
+
+sfx_voice_list = [
+	sfx_ganado_voice_basta,
+	sfx_ganado_voice_bloqueale,
+	sfx_ganado_voice_cabron,
+	sfx_ganado_voice_detras_1,
+	sfx_ganado_voice_detras_2,
+	sfx_ganado_voice_detras_3,
+	sfx_ganado_voice_empieza_a_rezar,
+	sfx_ganado_voice_esta_herido,
+	sfx_ganado_voice_no_dejeis_escape,
+	sfx_ganado_voice_romper_pedazos,
+	sfx_ganado_voice_so_cerdo,
+	sfx_ganado_voice_te_voy_a_matar,
+	sfx_ganado_voice_picadillo
+];
+
+sfx_attack_list = [
+	sfx_ganado_attack_grunt_1,
+	sfx_ganado_attack_grunt_2,
+	sfx_ganado_attack_grunt_3,
+	sfx_ganado_attack_grunt_4
+];
+
+sfx_hit_voice_list = [
+	sfx_ganado_hit_grunt_1,
+	sfx_ganado_hit_grunt_2,
+	sfx_ganado_hit_grunt_3,
+	sfx_ganado_hit_grunt_4,
+	sfx_ganado_hit_grunt_5,
+	sfx_ganado_hit_grunt_6,
+	sfx_ganado_hit_mierda
+];
+
+sfx_death_voice_list = [
+	sfx_ganado_death_scream_1,
+	sfx_ganado_death_scream_2,
+	sfx_ganado_death_scream_3,
+	sfx_ganado_death_scream_4,
+	sfx_ganado_death_scream_5,
+	sfx_ganado_death_scream_6,
+	sfx_ganado_death_lord_saddler_1,
+	sfx_ganado_death_lord_saddler_2
+];
 
 // --- DROPS DO GANADO 1 ---
 drop_chance = 0.7;

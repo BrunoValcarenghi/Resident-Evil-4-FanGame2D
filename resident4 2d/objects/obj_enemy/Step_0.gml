@@ -7,6 +7,7 @@ if (global.pausa) {
 if (hit_flash > 0) hit_flash--;
 if (attack_cooldown > 0) attack_cooldown--;
 if (ranged_cooldown > 0) ranged_cooldown--;
+if (spot_cooldown > 0) spot_cooldown--;
 
 // Knockback suave respeitando paredes
 if (abs(kb_x) > 0.05 || abs(kb_y) > 0.05) {
@@ -34,7 +35,6 @@ switch (state) {
 			update_facing(point_direction(x, y, obj_player.x, obj_player.y));
 			if (use_spot_anim && !has_spotted && spr.spot[facing] != noone) {
 				has_spotted = true;
-				alertar_proximos();
 				set_state(enemy_state.spot, "spot");
 			} else {
 				has_spotted = true;
@@ -65,7 +65,6 @@ switch (state) {
 			update_facing(point_direction(x, y, obj_player.x, obj_player.y));
 			if (use_spot_anim && !has_spotted && spr.spot[facing] != noone) {
 				has_spotted = true;
-				alertar_proximos();
 				set_state(enemy_state.spot, "spot");
 			} else {
 				has_spotted = true;
@@ -98,6 +97,7 @@ switch (state) {
 
 	// ------------------------------------------------------------------------
 	// SPOT: alerta / apontando ("¡Un forastero!") ao avistar o player
+	// Os inimigos proximos so sao alertados quando a animacao de apontar termina!
 	// ------------------------------------------------------------------------
 	case enemy_state.spot: {
 		image_speed = 1;
@@ -107,6 +107,7 @@ switch (state) {
 		sprite_index = get_anim_sprite("spot");
 
 		if (image_index >= image_number - 1) {
+			alertar_proximos();
 			set_state(enemy_state.chase, "chase");
 		}
 		break;
@@ -135,7 +136,14 @@ switch (state) {
 			break;
 		}
 
-		// 2) Ataque a distancia (para futuros inimigos arremessadores)
+		// 2) Ao chegar perto OU acabar o tempo da rajada de corrida, volta para walk_chase!
+		chase_timer--;
+		if (_dist_player <= walk_chase_range || chase_timer <= 0) {
+			set_state(enemy_state.walk_chase, "walk");
+			break;
+		}
+
+		// 3) Ataque a distancia (para futuros inimigos arremessadores)
 		if (can_ranged
 		&& ranged_cooldown <= 0
 		&& _dist_player >= ranged_min_range
@@ -159,11 +167,69 @@ switch (state) {
 	}
 
 	// ------------------------------------------------------------------------
+	// WALK_CHASE: avanca andando em direcao ao player (sprite walk, velocidade intermediaria)
+	// ------------------------------------------------------------------------
+	case enemy_state.walk_chase: {
+		image_speed = 1;
+		spd = spd_walk_chase;
+
+		if (!_player_exists || _dist_player > lose_range) {
+			alarm[0] = irandom_range(40, 100);
+			set_state(enemy_state.idle, "idle");
+			break;
+		}
+
+		// Depois de um tempo andando em walk_chase, se o player ainda estiver longe, da outra rajada de chase
+		walk_chase_timer--;
+		if (walk_chase_timer <= 0 && _dist_player > walk_chase_range + 15) {
+			set_state(enemy_state.chase, "chase");
+			break;
+		}
+
+		var _dir_to_player = point_direction(x, y, obj_player.x, obj_player.y);
+		update_facing(_dir_to_player);
+
+		// Ataque corpo a corpo
+		if (_dist_player <= attack_range && attack_cooldown <= 0) {
+			attack_hit_done = false;
+			set_state(enemy_state.attack, "attack");
+			break;
+		}
+
+		// Aponta para chamar outros inimigos em idle/walk OU aleatoriamente para provocar/falar frase
+		if (use_spot_anim && spot_cooldown <= 0 && spr.spot[facing] != noone) {
+			if (tem_inimigo_para_alertar() || (_dist_player > attack_range + 16 && random(1) < 0.0009)) {
+				spot_cooldown = irandom_range(spot_cooldown_max, spot_cooldown_max * 2);
+				set_state(enemy_state.spot, "spot");
+				break;
+			}
+		}
+
+		sprite_index = get_anim_sprite("walk");
+		mp_potential_step_object(obj_player.x, obj_player.y, spd, obj_col);
+
+		// Separacao suave entre inimigos
+		var _other = instance_place(x, y, obj_enemy);
+		if (_other != noone && _other.state != enemy_state.dead && _other.state != enemy_state.fall) {
+			var _push_dir = point_direction(_other.x, _other.y, x, y);
+			move_step(lengthdir_x(0.5, _push_dir), lengthdir_y(0.5, _push_dir));
+		}
+		break;
+	}
+
+	// ------------------------------------------------------------------------
 	// ATTACK: golpe corpo a corpo com janela de frames ativos
 	// ------------------------------------------------------------------------
 	case enemy_state.attack: {
 		image_speed = 1;
 		sprite_index = get_anim_sprite("attack");
+
+		if (!attack_swing_played && image_index >= attack_hit_frame_start - 1) {
+			attack_swing_played = true;
+			if (array_length(sfx_swing_list) > 0) {
+				audio_escolher(sfx_swing_list, 0.75, 0.92, 1.08);
+			}
+		}
 
 		if (!attack_hit_done && image_index >= attack_hit_frame_start && image_index <= attack_hit_frame_end) {
 			if (on_melee_hit()) {
@@ -173,7 +239,29 @@ switch (state) {
 
 		if (image_index >= image_number - 1) {
 			attack_cooldown = attack_cooldown_max;
-			set_state(enemy_state.chase, "chase");
+			attack_pause_timer = irandom_range(attack_pause_min, attack_pause_max);
+			set_state(enemy_state.attack_pause, "idle");
+		}
+		break;
+	}
+
+	// ------------------------------------------------------------------------
+	// ATTACK_PAUSE: pausa de 0.5s a 1.0s apos dar um golpe
+	// ------------------------------------------------------------------------
+	case enemy_state.attack_pause: {
+		image_speed = 1;
+		sprite_index = get_anim_sprite("idle");
+		if (_player_exists) {
+			update_facing(point_direction(x, y, obj_player.x, obj_player.y));
+		}
+
+		attack_pause_timer--;
+		if (attack_pause_timer <= 0) {
+			if (_player_exists && _dist_player <= walk_chase_range) {
+				set_state(enemy_state.walk_chase, "walk");
+			} else {
+				set_state(enemy_state.chase, "chase");
+			}
 		}
 		break;
 	}
@@ -238,9 +326,13 @@ switch (state) {
 			image_index = image_number - 1;
 			image_speed = 0;
 
+			if (!fall_thud_played) {
+				fall_thud_played = true;
+				audio_escolher(sfx_death_list, 0.7, 0.9, 1.05);
+			}
+
 			if (is_dying) {
 				state = enemy_state.dead;
-				audio_random(sfx_death);
 				spawn_drop();
 			} else {
 				down_timer--;
@@ -279,6 +371,33 @@ switch (state) {
 		}
 		break;
 	}
+}
+
+// Frases aleatorias do inimigo apenas quando estiver a <= 100px do player (e fora de idle/morto)
+if (_player_exists && _dist_player <= 100 && state != enemy_state.idle && state != enemy_state.dead && !(state == enemy_state.fall && is_dying)) {
+	if (array_length(sfx_voice_list) > 0) {
+		voice_timer--;
+		if (voice_timer <= 0) {
+			tocar_voz(sfx_voice_list, 0.85, false, 100, irandom_range(2600, 4500), false);
+			voice_timer = irandom_range(420, 840); // ~7s a 14s entre frases aleatorias
+		}
+	}
+}
+
+// Passos do inimigo (walk / walk_chase / chase) com atenuacao pela distancia ate o player
+if (state == enemy_state.walk || state == enemy_state.walk_chase || state == enemy_state.chase) {
+	step_sfx_timer--;
+	if (step_sfx_timer <= 0) {
+		var _max_hear = 220;
+		if (_player_exists && _dist_player < _max_hear) {
+			var _atten = 1 - (_dist_player / _max_hear);
+			var _base_vol = (state == enemy_state.chase) ? 0.24 : ((state == enemy_state.walk_chase) ? 0.19 : 0.14);
+			audio_escolher(sfx_step_list, _base_vol * _atten, 0.88, 1.0);
+		}
+		step_sfx_timer = (state == enemy_state.chase) ? 20 : ((state == enemy_state.walk_chase) ? 26 : 32);
+	}
+} else {
+	step_sfx_timer = 0;
 }
 
 // Botao de chute quando o inimigo esta em stagger e o player esta perto

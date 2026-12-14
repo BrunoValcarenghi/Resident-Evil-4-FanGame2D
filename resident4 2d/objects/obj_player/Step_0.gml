@@ -35,6 +35,12 @@ switch (state) {
 		estado_chute()
 		break;
 
+	case player_state.reload:
+		hsp = 0
+		vsp = 0
+		estado_reload()
+		break;
+
 	case player_state.hit:
 		hsp = 0
 		vsp = 0
@@ -50,8 +56,22 @@ switch (state) {
 
 player_sprite()
 
-// So abre inventario se nao estiver no meio de uma acao travada (chute/facada/hit)
-if (key_inventory && state != player_state.kick && state != player_state.knife && state != player_state.hit) {
+// Passos do Leon alternando entre as 3 variacoes de sfx_leon_step
+if (state == player_state.walk || state == player_state.run || state == player_state.danger_walk) {
+	step_sfx_timer--;
+	if (step_sfx_timer <= 0) {
+		var _vol = (state == player_state.run) ? 0.28 : 0.18;
+		audio_escolher(sfx_step_list, _vol, 0.94, 1.06);
+		if (state == player_state.run) step_sfx_timer = 18;
+		else if (state == player_state.danger_walk) step_sfx_timer = 32;
+		else step_sfx_timer = 26;
+	}
+} else {
+	step_sfx_timer = 0;
+}
+
+// So abre inventario se nao estiver no meio de uma acao travada (chute/facada/reload/hit)
+if (key_inventory && state != player_state.kick && state != player_state.knife && state != player_state.reload && state != player_state.hit) {
 	global.room_anterior = room
 	room_goto(rm_inventory)
 }

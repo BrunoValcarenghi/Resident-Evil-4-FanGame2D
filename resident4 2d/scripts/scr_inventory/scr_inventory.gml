@@ -524,7 +524,10 @@ function draw_discard(){
 	
 	if keyboard_check_pressed(vk_enter){
 	
-		if _option_discard remove_item(discard)
+		if _option_discard {
+			remove_item(discard)
+			validar_arma_equipada()
+		}
 		else audio_play_sound(sfx_select, 10, 0)
 		
 		select_item = noone
@@ -650,6 +653,14 @@ function move_item(){
 			if keyboard_check_pressed(vk_enter) {
 				audio_play_sound(sfx_confirm, 10, 0)
 				add_inventario_item(move, [cursor[0], cursor[1]])
+				
+				// Se moveu o item equipado, acompanha o novo slot dele!
+				if (is_array(global.equiped_slot)
+				and global.equiped_slot[0] == old_x
+				and global.equiped_slot[1] == old_y) {
+					global.equiped_slot = [cursor[0], cursor[1]]
+				}
+				
 				move = noone
 				exit;
 			}
@@ -880,9 +891,10 @@ function desenha_equip(){
 	draw_set_halign(0)
 	draw_set_valign(0)
 	
-	if global.equiped != noone
+	if is_array(global.equiped_slot)
 	and is_struct(_slot)
-	and _slot.nome = global.itens[global.equiped].nome{
+	and i == global.equiped_slot[0]
+	and j == global.equiped_slot[1]{
 		
 		draw_set_alpha(1)
 		text_border_bw(_x+5, _oh+3, "E")
@@ -1245,7 +1257,144 @@ function limpar_maleta2(){
 	}
 	
 	item_maleta2 = false
+	validar_arma_equipada()
 
+}
+
+// Retorna o struct da arma/item atualmente equipado (ou noone se nao houver)
+function get_equipped_weapon(){
+	if (!variable_global_exists("equiped_slot") || !is_array(global.equiped_slot)) return noone;
+	if (!variable_global_exists("inventory") || global.inventory == noone) return noone;
+	
+	var _ex = global.equiped_slot[0];
+	var _ey = global.equiped_slot[1];
+	var _inv_size = global.maleta_size;
+	
+	if (_ex < 0 || _ex >= _inv_size[0] + _inv_size[2] || _ey < 0 || _ey >= _inv_size[1]) return noone;
+	
+	var _item = global.inventory[_ex][_ey];
+	return is_struct(_item) ? _item : noone;
+}
+
+// Garante que global.equiped e global.equiped_slot apontam para um item valido na maleta principal
+// (se a arma equipada foi descartada ou perdida na maleta2, equipa automaticamente outra arma se existir)
+function validar_arma_equipada(){
+	var _inv_size = global.maleta_size;
+	
+	if (is_array(global.equiped_slot)) {
+		var _ex = global.equiped_slot[0];
+		var _ey = global.equiped_slot[1];
+		if (_ex >= 0 && _ex < _inv_size[0] && _ey >= 0 && _ey < _inv_size[1]) {
+			var _atual = global.inventory[_ex][_ey];
+			if (is_struct(_atual) && (_atual.type == "weapon" || _atual.type == "granades")) {
+				// Garante que global.equiped bate com o indice da arma em global.itens
+				for (var k = 0; k < array_length(global.itens); k++) {
+					if (global.itens[k].nome == _atual.nome) {
+						global.equiped = k;
+						break;
+					}
+				}
+				exit;
+			}
+		}
+	}
+	
+	// Arma equipada nao existe mais na maleta principal: procura outra arma para equipar
+	for (var _i = 0; _i < _inv_size[0]; _i++) {
+		for (var _j = 0; _j < _inv_size[1]; _j++) {
+			var _slot_item = global.inventory[_i][_j];
+			if (is_struct(_slot_item) && _slot_item.type == "weapon") {
+				global.equiped_slot = [_i, _j];
+				for (var k = 0; k < array_length(global.itens); k++) {
+					if (global.itens[k].nome == _slot_item.nome) {
+						global.equiped = k;
+						break;
+					}
+				}
+				exit;
+			}
+		}
+	}
+	
+	// Nenhuma arma na maleta
+	global.equiped = noone;
+	global.equiped_slot = noone;
+}
+
+// Verifica se existe ao menos 1 bala reserva na maleta principal para a arma informada
+function tem_municao_reserva(_weapon){
+	if (!is_struct(_weapon)) return false;
+	if (!variable_struct_exists(_weapon, "ammo_type") || _weapon.ammo_type == noone) return false;
+	if (!variable_global_exists("inventory") || global.inventory == noone) return false;
+	
+	var _inv_size = global.maleta_size;
+	for (var _i = 0; _i < _inv_size[0]; _i++) {
+		for (var _j = 0; _j < _inv_size[1]; _j++) {
+			var _s = global.inventory[_i][_j];
+			if (is_struct(_s) && _s.type == "ammo" && _s.nome == _weapon.ammo_type && _s.ammo > 0) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+// Puxa municao da maleta principal para encher o pente da arma (priorizando caixas menores/parciais primeiro)
+function consumir_municao_para_recarga(_weapon){
+	if (!is_struct(_weapon)) return 0;
+	if (!variable_struct_exists(_weapon, "ammo_type") || _weapon.ammo_type == noone) return 0;
+	if (!variable_global_exists("inventory") || global.inventory == noone) return 0;
+	
+	var _cap = get_weapon_stat(_weapon, 3);
+	if (_cap <= 0) _cap = _weapon.capacity;
+	_weapon.capacity = _cap;
+	
+	var _falta = _cap - _weapon.ammo;
+	if (_falta <= 0) return 0;
+	
+	var _inv_size = global.maleta_size;
+	var _carregado = 0;
+	
+	// Loop ate encher o pente ou acabar as caixas dessa municao na maleta
+	while (_falta > 0) {
+		var _best_x = -1;
+		var _best_y = -1;
+		var _best_ammo = 999999;
+		
+		// Procura a caixa com MENOS balas primeiro (libera espaco na maleta mais rapido!)
+		for (var _i = 0; _i < _inv_size[0]; _i++) {
+			for (var _j = 0; _j < _inv_size[1]; _j++) {
+				var _s = global.inventory[_i][_j];
+				if (is_struct(_s) && _s.type == "ammo" && _s.nome == _weapon.ammo_type && _s.ammo > 0) {
+					if (_s.ammo < _best_ammo) {
+						_best_ammo = _s.ammo;
+						_best_x = _i;
+						_best_y = _j;
+					}
+				}
+			}
+		}
+		
+		if (_best_x == -1) break; // acabou a municao reserva
+		
+		var _box = global.inventory[_best_x][_best_y];
+		var _pegar = min(_falta, _box.ammo);
+		_weapon.ammo += _pegar;
+		_box.ammo -= _pegar;
+		_falta -= _pegar;
+		_carregado += _pegar;
+		
+		// Se a caixa zerou, remove da maleta (sem tocar som de confirmacao)
+		if (_box.ammo <= 0) {
+			for (var _rx = _best_x; _rx < _best_x + _box.size[0]; _rx++) {
+				for (var _ry = _best_y; _ry < _best_y + _box.size[1]; _ry++) {
+					global.inventory[_rx][_ry] = 0;
+				}
+			}
+		}
+	}
+	
+	return _carregado;
 }
 
 function audio_cursor(){
@@ -1315,15 +1464,13 @@ function draw_vida_hud(_xvida, _yvida){
 	text_border_bw(_xvida + 31, _yvida + 8, "Leon")
 	
 	// 6) Municao da arma equipada no centro
-	if (variable_global_exists("equiped_slot") and global.inventory != noone) {
-		var _weapon = global.inventory[global.equiped_slot[0]][global.equiped_slot[1]]
-		if (is_struct(_weapon) and variable_struct_exists(_weapon, "ammo")) {
-			draw_set_font(f_digital)
-			draw_set_halign(1)
-			draw_set_valign(1)
-			draw_set_colour(#7a6d79)
-			draw_text(_xvida, _yvida, _weapon.ammo)
-		}
+	var _weapon = get_equipped_weapon()
+	if (is_struct(_weapon) and variable_struct_exists(_weapon, "ammo")) {
+		draw_set_font(f_digital)
+		draw_set_halign(1)
+		draw_set_valign(1)
+		draw_set_colour(#7a6d79)
+		draw_text(_xvida, _yvida, _weapon.ammo)
 	}
 	
 	draw_set_colour(c_white)

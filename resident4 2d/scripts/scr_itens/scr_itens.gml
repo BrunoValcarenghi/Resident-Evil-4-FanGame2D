@@ -15,6 +15,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "handgun",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Handgun",
 		desc: "A standard 9mm handgun.",
 		size: [3, 2],
@@ -89,6 +91,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "shotgun",
+		sfx_shoot: sfx_shotgun_shoot,
+		sfx_reload: sfx_shotgun_reload,
 		nome: "Shotgun",
 		desc: "A 12-gauge pump-action shotgun. Don't leave home without it.",
 		size: [8, 2],
@@ -161,6 +165,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "handgun",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Blacktail",
 		desc: "A 9mm handgun with superior handling.",
 		size: [3, 2],
@@ -235,6 +241,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "shotgun",
+		sfx_shoot: sfx_shotgun_shoot,
+		sfx_reload: sfx_shotgun_reload,
 		nome: "Striker",
 		desc: "Equipped with the advantages of wide-shot, it enables faster \nfiring than the standard shotgun.",
 		size: [5, 2],
@@ -307,6 +315,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "rifle",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Rifle (semi-auto)",
 		desc: "A .223 caliber rifle capable of firing faster than the standard rifle.",
 		size: [7, 2],
@@ -379,6 +389,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "smg",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "TMP",
 		desc: "A fully-automatic machine pistol. Fires custom 9mm's.",
 		size: [3, 2],
@@ -451,6 +463,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "magnum",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Broken Butterfly",
 		desc: "A very powerful .45 magnum revolver. This will make anyone's day.",
 		size: [4, 2],
@@ -521,6 +535,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "handgun",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Red9",
 		desc: "A 9mm handgun with impressive firepower. Can be fitted with a Stock.",
 		size: [4, 2],
@@ -595,6 +611,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "handgun",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Punisher",
 		desc: "A 9mm handgun with piercing rounds capable of penetrating two targets.",
 		size: [3, 2],
@@ -670,6 +688,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "handgun",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Matilda",
 		desc: "A 9mm handgun capable of firing 3-round bursts.",
 		size: [5, 2],
@@ -743,6 +763,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "shotgun",
+		sfx_shoot: sfx_shotgun_shoot,
+		sfx_reload: sfx_shotgun_reload,
 		nome: "Riot Gun",
 		desc: "A 12-gauge shotgun with improved handling and tighter spread.",
 		size: [8, 2],
@@ -815,6 +837,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "rifle",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Rifle",
 		desc: "A bolt-action .223 caliber rifle with devastating long-range power.",
 		size: [9, 1],
@@ -887,6 +911,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "magnum",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Killer7",
 		desc: "A semi-automatic .45 magnum with high base power and fast reload.",
 		size: [4, 2],
@@ -949,6 +975,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "special",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Mine Thrower",
 		desc: "Fires explosive darts that detonate shortly after impact.",
 		size: [5, 2],
@@ -1014,6 +1042,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "special",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Rocket Launcher",
 		desc: "A single-use rocket launcher capable of obliterating almost any foe.",
 		size: [8, 2],
@@ -1071,6 +1101,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "smg",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Chicago Typewriter",
 		desc: "A classic .45 submachine gun with infinite ammunition.",
 		size: [7, 3],
@@ -1127,6 +1159,8 @@ var _wepons = [
 	{
 		type: "weapon",
 		category: "magnum",
+		sfx_shoot: sfx_handgun_shoot,
+		sfx_reload: sfx_handgun_reload,
 		nome: "Handcannon",
 		desc: "A .50 caliber magnum of absurd destructive power.",
 		size: [4, 2],

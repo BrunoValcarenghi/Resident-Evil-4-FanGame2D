@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"sfx_soldier_voice_escape_isla",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":2.260023,
+  "exportDir":"",
+  "name":"sfx_soldier_voice_escape_isla",
+  "parent":{
+    "name":"soldier",
+    "path":"folders/sfx/ganado/soldier.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"sfx_soldier_voice_escape_isla.wav",
+  "volume":1.0,
+}

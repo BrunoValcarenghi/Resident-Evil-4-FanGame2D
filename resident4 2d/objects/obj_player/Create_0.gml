@@ -56,6 +56,17 @@ kick_anim_speed  = 1.6;
 kick_hit_done    = false;
 kick_target      = noone;
 
+// Configuracao de reload (velocidade ajustada dinamicamente para durar o reload_speed exato da arma!)
+reload_anim_speed = 1;
+reload_weapon     = noone;
+reload_sound_id   = -1;
+
+// Listas de variacoes de audio do Leon
+sfx_step_list   = [sfx_leon_step_1, sfx_leon_step_2, sfx_leon_step_3];
+sfx_damage_list = [sfx_leon_damage_1, sfx_leon_damage_2, sfx_leon_damage_3, sfx_leon_damage_4, sfx_leon_damage_5];
+sfx_kick_list   = [sfx_leon_kick_1, sfx_leon_kick_2, sfx_leon_kick_3];
+step_sfx_timer  = 0;
+
 // Busca inimigo proximo pronto para chute (mostrar_chute == true)
 buscar_alvo_chute = function() {
 	var _melhor = noone;
@@ -84,6 +95,7 @@ iniciar_chute = function(_alvo) {
 	invencible = true; // i-frames durante o chute igual no RE4
 	dir_angulo(point_direction(x, y, _alvo.x, _alvo.y));
 	key_interactive = false; // evita pegar drop no chao no mesmo aperto de E
+	audio_escolher(sfx_kick_list, 1.0, 0.97, 1.03);
 };
 
 // Executa o estado de chute giratorio
@@ -120,6 +132,7 @@ estado_chute = function() {
 		}
 
 		if (_acertou) {
+			audio_play_sound(sfx_impact, 12, false, global.volume);
 			shake(8);
 		}
 	}
@@ -145,6 +158,59 @@ estado_hit = function() {
 	}
 };
 
+// Tenta iniciar a recarga da arma equipada (retorna true se iniciou)
+tentar_recarregar = function() {
+	var _weapon = get_equipped_weapon();
+	if (_weapon == noone || _weapon.type != "weapon") return false;
+	if (variable_struct_exists(_weapon, "infinite_ammo") && _weapon.infinite_ammo) return false;
+	if (!variable_struct_exists(_weapon, "ammo")) return false;
+	
+	var _cap = get_weapon_stat(_weapon, 3);
+	if (_cap <= 0) _cap = _weapon.capacity;
+	
+	if (_weapon.ammo >= _cap) return false; // pente ja esta cheio
+	if (!tem_municao_reserva(_weapon)) return false; // sem municao reserva na maleta
+	
+	// Calcula image_speed exato para a animacao durar exatamente reload_speed segundos
+	var _wpn_idx = clamp(global.equiped, 0, array_length(sprites[player_state.reload]) - 1);
+	var _spr_reload = sprites[player_state.reload][_wpn_idx][dir[0]];
+	var _num_frames = max(1, sprite_get_number(_spr_reload));
+	var _spr_fps    = max(1, sprite_get_speed(_spr_reload));
+	var _reload_sec = get_weapon_stat(_weapon, 2);
+	if (_reload_sec <= 0) _reload_sec = 1.0;
+	
+	reload_anim_speed = (_num_frames / _spr_fps) / _reload_sec;
+	reload_weapon     = _weapon;
+	
+	// Toca o som de recarga da arma equipada
+	var _snd_reload = variable_struct_exists(_weapon, "sfx_reload") ? _weapon.sfx_reload : sfx_handgun_reload;
+	reload_sound_id = audio_play_sound(_snd_reload, 10, false, global.volume);
+	
+	state = player_state.reload;
+	hsp = 0;
+	vsp = 0;
+	image_index = 0;
+	image_speed = reload_anim_speed;
+	return true;
+};
+
+// Executa o estado de reload (Leon fica parado igual no RE4 original; termina carregando o pente)
+estado_reload = function() {
+	image_speed = reload_anim_speed;
+	
+	var _step_inc = image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps));
+	if (image_index + _step_inc >= image_number) {
+		if (reload_weapon != noone) {
+			consumir_municao_para_recarga(reload_weapon);
+		}
+		reload_weapon = noone;
+		reload_sound_id = -1;
+		image_speed = 1;
+		image_index = 0;
+		state = key_aim ? player_state.aim : player_state.idle;
+	}
+};
+
 controle_status = function(){
 	
 	// Chute giratorio (E perto de inimigo em stagger)
@@ -154,6 +220,11 @@ controle_status = function(){
 			iniciar_chute(_alvo_chute);
 			exit;
 		}
+	}
+	
+	// Recarregar (R)
+	if (key_reload) {
+		if (tentar_recarregar()) exit;
 	}
 	
 	var _em_perigo = (global.hp <= 400); // Estado critico RE4 classico (abaixo de ~1.66 barras)
@@ -171,6 +242,8 @@ controle_status = function(){
 	// Facada
 	if (state == player_state.aim && key_melee) {
 		state = player_state.knife;
+		image_index = 0;
+		audio_escolher([sfx_knife_slash_1, sfx_knife_slash_2], 0.85, 0.94, 1.06);
 	}
 
 }
