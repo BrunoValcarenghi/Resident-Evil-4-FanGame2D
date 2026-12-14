@@ -1,9 +1,22 @@
 depth = -y
 
-if keyboard_check_pressed(vk_down) global.hp = clamp(global.hp - 120, 0, global.hp_max)
-if keyboard_check_pressed(vk_up)   global.hp = clamp(global.hp + 120, 0, global.hp_max)
-if keyboard_check_pressed(vk_left)  { global.hp_max = clamp(global.hp_max - 60, 240, global.hp_limit); global.hp = min(global.hp, global.hp_max) }
-if keyboard_check_pressed(vk_right) { global.hp_max = clamp(global.hp_max + 60, 240, global.hp_limit) }
+if (global.pausa) {
+	if (!variable_instance_exists(id, "pausa_salva") || !pausa_salva) {
+		pausa_img_speed = image_speed;
+		pausa_salva = true;
+	}
+	image_speed = 0;
+	hsp = 0;
+	vsp = 0;
+	// Congela alarmes ativos enquanto pausado
+	for (var _a = 0; _a <= 2; _a++) {
+		if (alarm[_a] > 0) alarm[_a]++;
+	}
+	exit;
+} else if (variable_instance_exists(id, "pausa_salva") && pausa_salva) {
+	image_speed = pausa_img_speed;
+	pausa_salva = false;
+}
 
 get_input()
 
@@ -14,6 +27,7 @@ switch (state) {
 	case player_state.run:
 	case player_state.danger_idle:
 	case player_state.danger_walk:
+	case player_state.danger_run:
 		move_col()
 		controle_status()
 		break;
@@ -57,13 +71,13 @@ switch (state) {
 player_sprite()
 
 // Passos do Leon alternando entre as 3 variacoes de sfx_leon_step
-if (state == player_state.walk || state == player_state.run || state == player_state.danger_walk) {
+if (state == player_state.walk || state == player_state.run || state == player_state.danger_walk || state == player_state.danger_run) {
 	step_sfx_timer--;
 	if (step_sfx_timer <= 0) {
 		var _vol = (state == player_state.run) ? 0.28 : 0.18;
 		audio_escolher(sfx_step_list, _vol, 0.94, 1.06);
 		if (state == player_state.run) step_sfx_timer = 18;
-		else if (state == player_state.danger_walk) step_sfx_timer = 32;
+		else if (state == player_state.danger_walk) step_sfx_timer = 38;
 		else step_sfx_timer = 26;
 	}
 } else {

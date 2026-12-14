@@ -12,7 +12,7 @@ function shoot(){
 				// Tenta recarregar automaticamente ao tentar atirar com 0 balas
 				if (tentar_recarregar()) exit;
 				
-				audio_play_sound(sfx_erro, 10, 0);
+				audio_tocar(sfx_erro, "sfx", 1.0);
 				can_shoot = false;
 				alarm[0] = 15;
 				exit;
@@ -22,8 +22,7 @@ function shoot(){
 		
 		// Som de tiro da arma equipada (com leve variacao natural de pitch, sem cortar tiros seguidos)
 		var _snd_shoot = variable_struct_exists(_weapon, "sfx_shoot") ? _weapon.sfx_shoot : sfx_handgun_shoot;
-		var _snd_id = audio_play_sound(_snd_shoot, 10, false, global.volume);
-		audio_sound_pitch(_snd_id, random_range(0.95, 1.05));
+		audio_tocar(_snd_shoot, "sfx", 1.0, false, 0.95, 1.05, 10);
 		
 		// Cadencia de tiro real baseada no Firing Speed (em segundos) da arma equipada
 		var _fire_spd = get_weapon_stat(_weapon, 1);

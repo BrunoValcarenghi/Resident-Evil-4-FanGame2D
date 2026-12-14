@@ -194,6 +194,7 @@
     {"id":{"name":"sfx_leon_step_3","path":"sounds/sfx_leon_step_3/sfx_leon_step_3.yy",},},
     {"id":{"name":"sfx_merchant_come_back","path":"sounds/sfx_merchant_come_back/sfx_merchant_come_back.yy",},},
     {"id":{"name":"sfx_merchant_welcome","path":"sounds/sfx_merchant_welcome/sfx_merchant_welcome.yy",},},
+    {"id":{"name":"sfx_open_inventory","path":"sounds/sfx_open_inventory/sfx_open_inventory.yy",},},
     {"id":{"name":"sfx_plaga_hiss_1","path":"sounds/sfx_plaga_hiss_1/sfx_plaga_hiss_1.yy",},},
     {"id":{"name":"sfx_plaga_scream_1","path":"sounds/sfx_plaga_scream_1/sfx_plaga_scream_1.yy",},},
     {"id":{"name":"sfx_plaga_scream_2","path":"sounds/sfx_plaga_scream_2/sfx_plaga_scream_2.yy",},},

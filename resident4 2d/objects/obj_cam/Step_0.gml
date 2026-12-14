@@ -1,3 +1,7 @@
+if (variable_global_exists("pausa") && global.pausa) {
+	exit;
+}
+
 if (instance_exists(flw))
 {
 	

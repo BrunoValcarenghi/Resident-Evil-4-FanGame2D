@@ -10,8 +10,8 @@ spd_walk       = 0.50;
 spd_walk_chase = 0.72;
 spd_chase      = 1.35;
 
-detect_range  = 130;
-lose_range    = 260;
+detect_range  = 250;
+lose_range    = 500;
 patrol_radius = 80;
 use_spot_anim = true;
 

@@ -32,12 +32,12 @@ spd_chase      = 1.35; // Sprint rapido em rajadas mais longas
 spd = spd_walk;
 
 // Deteccao e patrulha
-detect_range       = 130;
-lose_range         = 260;
+detect_range       = 250;
+lose_range         = 600;
 walk_chase_range   = 65;  // Perto do Leon diminui do sprint para o walk_chase
 chase_timer        = 0;   // Duracao maxima da rajada de chase antes de voltar pra walk_chase
 walk_chase_timer   = 0;   // Tempo em walk_chase antes de poder dar outra rajada de chase
-alert_radius     = 180;  // Raio em que outros inimigos sao alertados quando este aponta (spot)
+alert_radius     = 500;  // Raio em que outros inimigos sao alertados quando este aponta (spot)
 patrol_radius    = 80;
 use_spot_anim    = true; // Se true, toca animacao "spot" na 1a vez que ve o player ou ao chamar outros
 has_spotted      = false;
@@ -133,7 +133,7 @@ tocar_voz = function(_lista, _vol = 0.9, _interromper = false, _max_dist = 100, 
 	if (_interromper && voice_sound_id != -1 && audio_is_playing(voice_sound_id)) {
 		audio_stop_sound(voice_sound_id);
 	}
-	voice_sound_id = audio_escolher(_lista, _vol * _atten, 0.95, 1.05);
+	voice_sound_id = audio_escolher(_lista, _vol * _atten, 0.95, 1.05, "voice");
 
 	if (_grupo_gap_ms > 0 && voice_sound_id != -1) {
 		if (_eh_spot) {

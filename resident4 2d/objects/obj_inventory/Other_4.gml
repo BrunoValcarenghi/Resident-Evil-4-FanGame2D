@@ -1,0 +1,1 @@
+fade_transition = 1

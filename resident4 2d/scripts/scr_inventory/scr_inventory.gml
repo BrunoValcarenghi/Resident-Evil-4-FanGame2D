@@ -100,7 +100,7 @@ function draw_inventory_item(_slot, _x, _y){
 
 	if is_struct(_slot) {
 		
-		draw_sprite_ext(_slot.spr, 0, _x + _slot.margin, _y, 1, 1, _slot.orientation, c_white, 1)
+		draw_sprite_ext(_slot.spr, 0, _x + _slot.margin - (fade_transition*10), _y, 1, 1, _slot.orientation, c_white, 1)
 		
 		//for mixed_herbs
 		if variable_struct_exists(_slot, "herb") 
@@ -111,12 +111,12 @@ function draw_inventory_item(_slot, _x, _y){
 				if _slot.orientation = 0{
 				
 					//draw_sprite(_slot.herb[_i], 0, _ow, _oh + sprite_get_height(_slot.spr) - _i*13)
-					draw_sprite_ext(_slot.herb[_i], 0, _x + _slot.margin, _y + sprite_get_height(_slot.spr) - _i*13, 1, 1, _slot.orientation, c_white, 1)
+					draw_sprite_ext(_slot.herb[_i], 0, _x + _slot.margin - (fade_transition*10), _y + sprite_get_height(_slot.spr) - _i*13, 1, 1, _slot.orientation, c_white, 1)
 					
 				}
 				else{
 				
-					draw_sprite_ext(_slot.herb[_i], 0, _x + _i*13, _y, 1, 1, _slot.orientation, c_white, 1)
+					draw_sprite_ext(_slot.herb[_i], 0, _x + _i*13 - (fade_transition*10), _y, 1, 1, _slot.orientation, c_white, 1)
 				
 				}
 				
@@ -129,7 +129,7 @@ function draw_inventory_item(_slot, _x, _y){
 			draw_set_halign(2)
 			draw_set_font(f_menu)
 			
-			text_border_bw(_x + distance*_slot.size[0] - 5, _y+ distance*_slot.size[1] - 2, _slot.ammo)
+			text_border_bw(_x + distance*_slot.size[0] - 5 - (fade_transition*10), _y+ distance*_slot.size[1] - 2, _slot.ammo)
 			
 		}
 		
@@ -236,7 +236,7 @@ function seleciona_itens(){
 			
 			select_item = global.inventory[cursor[0]][cursor[1]]
 			option = 0
-			audio_play_sound(sfx_select, 10, 0)
+			audio_tocar(sfx_select, "menu")
 			
 		}
 		else item_options()
@@ -301,14 +301,14 @@ function draw_select_item(){
 		if discard = noone{
 			if keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")) {
 				
-				audio_play_sound(sfx_cursor_in_select, 10, 0)
+				audio_tocar(sfx_cursor_in_select, "menu")
 				if option <= 0 option = array_length(_slot.options)-1
 				else option --
 
 			}
 			if keyboard_check_pressed(vk_down) or keyboard_check_pressed(ord("S")) {
 				
-				audio_play_sound(sfx_cursor_in_select, 10, 0)
+				audio_tocar(sfx_cursor_in_select, "menu")
 				if option >= array_length(_slot.options)-1 option = 0
 				else option ++
 			
@@ -347,7 +347,7 @@ function draw_maleta_secundaria(){
 
 function remove_item(_item, _x = cursor[0], _y = cursor[1]){
 	
-	audio_play_sound(sfx_confirm, 10, 0)
+	audio_tocar(sfx_confirm, "menu")
 	for(var i = _x; i < _x + _item.size[0]; i++){
 		for(var j = _y; j < _y + _item.size[1]; j++){
 			global.inventory[i][j] = 0
@@ -364,7 +364,7 @@ function item_options(){
 		
 		case "Move": 
 				
-				audio_play_sound(sfx_confirm, 10, 0)
+				audio_tocar(sfx_confirm, "menu")
 				_rotate = false
 				
 				move = global.inventory[cursor[0]][cursor[1]]
@@ -380,7 +380,7 @@ function item_options(){
 		
 		case "Equip": 
 			
-			audio_play_sound(sfx_equip, 10, 0)
+			audio_tocar(sfx_equip, "menu")
 			
 			for(var i = 0; i < array_length(global.itens); i++){
 			
@@ -406,7 +406,7 @@ function item_options(){
 				var _pode_curar = (global.hp < global.hp_max)
 				
 				if !_pode_curar and !_pode_aumentar_max {
-					audio_play_sound(sfx_erro, 10, 0)
+					audio_tocar(sfx_erro, "menu")
 				} else {
 					
 					// Cada Erva Amarela combinada aumenta 60 HP (0.25 barra) ate 2400 HP (10 barras)
@@ -421,7 +421,7 @@ function item_options(){
 					
 					global.hp = min(global.hp + _cura, global.hp_max)
 					
-					audio_play_sound(sfx_equip, 10, 0)
+					audio_tocar(sfx_equip, "menu")
 					
 					remove_item(select_item)
 					
@@ -444,7 +444,7 @@ function item_options(){
 		
 		case "Examine": 
 			
-			audio_play_sound(sfx_select, 10, 0)
+			audio_tocar(sfx_select, "menu")
 			examine = global.inventory[cursor[0]][cursor[1]]
 			
 			break;
@@ -452,7 +452,7 @@ function item_options(){
 		
 		case "Discard": 
 			
-			audio_play_sound(sfx_discart, 10, 0)
+			audio_tocar(sfx_discart, "menu")
 			discard = global.inventory[cursor[0]][cursor[1]]
 			_option_discard = false
 			exit //para nao pegar o select_item noone
@@ -510,7 +510,7 @@ function draw_discard(){
 	
 	if keyboard_check_pressed(vk_left) or keyboard_check_pressed(vk_right)
 	or keyboard_check_pressed(ord("A")) or keyboard_check_pressed(ord("D")){
-		audio_play_sound(sfx_cursor_in_select, 10, 0)
+		audio_tocar(sfx_cursor_in_select, "menu")
 		_option_discard = !_option_discard
 	}
 	
@@ -528,7 +528,7 @@ function draw_discard(){
 			remove_item(discard)
 			validar_arma_equipada()
 		}
-		else audio_play_sound(sfx_select, 10, 0)
+		else audio_tocar(sfx_select, "menu")
 		
 		select_item = noone
 		discard = noone
@@ -537,105 +537,310 @@ function draw_discard(){
 
 }
 
-function draw_examine(){
+// Base reutilizavel para telas de inspecao (Examine no inventario) e coleta de drop no mapa
+function draw_item_showcase_base(_item, _vx, _vy, _vw, _vh, _mostrar_stats = false){
 	
-	if examine = noone exit
-	
+	// Fundo escurecido sobre a tela
 	draw_set_colour(#574749)
 	draw_set_alpha(.5)
-	draw_rectangle(0, 0, room_width, room_height, 0)
+	draw_rectangle(_vx, _vy, _vx + _vw, _vy + _vh, 0)
 	draw_set_colour(c_black)
 	draw_set_alpha(.5)
-	draw_rectangle(0, 0, room_width, room_height, 0)
-		
+	draw_rectangle(_vx, _vy, _vx + _vw, _vy + _vh, 0)
+	
 	draw_set_alpha(1)
 	
-	if examine.type = "weapon"{
+	var _box_y = _vy + (_vh / 3) * 2
+	
+	// Barra de atributos de arma (usada no Examine)
+	if (_mostrar_stats && is_struct(_item) && variable_struct_exists(_item, "type") && _item.type == "weapon") {
 		
 		draw_set_colour(#6d574f)
-		draw_rectangle(0, room_height/3 * 2 - 48, room_width, room_height/3 * 2 - 56, 0)
+		draw_rectangle(_vx, _box_y - 48, _vx + _vw, _box_y - 56, 0)
 		draw_set_colour(#8a6f5b)
-		draw_rectangle(0, room_height/3 * 2 - 50, room_width, room_height/3 * 2 - 54, 0)
+		draw_rectangle(_vx, _box_y - 50, _vx + _vw, _box_y - 54, 0)
 		
 		draw_set_colour(#49343d)
-		draw_rectangle(0, room_height/3 * 2 - 48, room_width, room_height, 0)
+		draw_rectangle(_vx, _box_y - 48, _vx + _vw, _vy + _vh, 0)
 		
-		var _stats =[
-		
+		var _stats = [
 			"Firepower",
 			"Firing Speed",
 			"Reload Speed",
 			"Capacity"
-		
 		]
 		
-		
+		draw_set_font(f_menu)
 		draw_set_valign(0)
 		
-		for(var _i = 0; _i < 4; _i++){
+		for (var _i = 0; _i < 4; _i++) {
 			
 			draw_set_halign(0)
 			
-			var _x = 20 + _i*150
-			var _y = room_height/3 * 2
+			var _x = _vx + 20 + _i * 150
+			var _y = _box_y
 
 			text_border_bw(_x, _y - 48, _stats[_i])
 			text_border_bw(_x, _y - 31, "Lv")
 			
-			for(var _j = 0; _j < array_length(examine.upgrades[_i].niveis); _j++){
-			
-				if _j <= examine.upgrades[_i].lvl draw_set_colour(#92868b)
+			for (var _j = 0; _j < array_length(_item.upgrades[_i].niveis); _j++) {
+				if (_j <= _item.upgrades[_i].lvl) draw_set_colour(#92868b)
 				else draw_set_colour(#625467)
 				
-				draw_rectangle((_x+23)+_j*13, _y-23, (_x+33)+_j*13, _y-17, 0)
-			
+				draw_rectangle((_x + 23) + _j * 13, _y - 23, (_x + 33) + _j * 13, _y - 17, 0)
 			}
 			
 			draw_set_halign(2)
-			text_border_bw(5 + (_i+1)*150, _y - 31, examine.upgrades[_i].niveis[examine.upgrades[_i].lvl].value )
-		
+			text_border_bw(_vx + 5 + (_i + 1) * 150, _y - 31, _item.upgrades[_i].niveis[_item.upgrades[_i].lvl].value)
 		}
-	
 	}
 	
+	// Caixa inferior (mesma paleta e bordas do Examine)
 	draw_set_colour(#49343d)
-	draw_rectangle(0, room_height/3 * 2, room_width, room_height, 0)
+	draw_rectangle(_vx, _box_y, _vx + _vw, _vy + _vh, 0)
 	
 	draw_set_colour(#6d574f)
-	draw_rectangle(0, room_height/3 * 2, room_width, room_height/3 * 2 - 10, 0)
+	draw_rectangle(_vx, _box_y, _vx + _vw, _box_y - 10, 0)
 	draw_set_colour(#8a6f5b)
-	draw_rectangle(0, room_height/3 * 2 - 2, room_width, room_height/3 * 2 - 8, 0)
+	draw_rectangle(_vx, _box_y - 2, _vx + _vw, _box_y - 8, 0)
 	
 	draw_set_colour(#6d574f)
-	draw_rectangle(0, room_height - 10, room_width, room_height, 0)
+	draw_rectangle(_vx, _vy + _vh - 10, _vx + _vw, _vy + _vh, 0)
 	draw_set_colour(#8a6f5b)
-	draw_rectangle(0, room_height - 8, room_width, room_height - 3, 0)
+	draw_rectangle(_vx, _vy + _vh - 8, _vx + _vw, _vy + _vh - 3, 0)
 	
+	// Preview do item centralizado na area superior
+	var _tamanho = 1.5
+	var _spr = noone
+	var _blend = c_white
+	
+	if (is_struct(_item)) {
+		if (variable_struct_exists(_item, "spr") && sprite_exists(_item.spr)) {
+			_spr = _item.spr
+		} else if (variable_struct_exists(_item, "type") && _item.type == "ptas") {
+			_spr = spr_drop
+			_tamanho = 2.0
+			_blend = #cba77a
+		}
+	}
+	
+	if (_spr != noone) {
+		var _sw = sprite_get_width(_spr) * _tamanho
+		var _sh = sprite_get_height(_spr) * _tamanho
+		var _ox = sprite_get_xoffset(_spr) * _tamanho
+		var _oy = sprite_get_yoffset(_spr) * _tamanho
+		var _sx = _vx + _vw / 2 - _sw / 2 + _ox
+		var _sy = _vy + _vh / 3 - _sh / 2 + _oy
+		
+		draw_sprite_ext(_spr, 0, _sx, _sy, _tamanho, _tamanho, 0, _blend, 1)
+		
+		// Se for mistura de ervas, desenha as camadas de ervas tambem
+		if (variable_struct_exists(_item, "herb") && is_array(_item.herb)) {
+			for (var _h = array_length(_item.herb) - 1; _h >= 0; _h--) {
+				draw_sprite_ext(_item.herb[_h], 0, _sx, _sy + _sh - _h * 13 * _tamanho, _tamanho, _tamanho, 0, c_white, 1)
+			}
+		}
+	}
+	
+	draw_set_colour(c_white)
+	draw_set_alpha(1)
+}
+
+function draw_examine(){
+	
+	if examine = noone exit
+	
+	draw_item_showcase_base(examine, 0, 0, room_width, room_height, true)
+	
+	draw_set_font(f_menu)
 	draw_set_valign(0)
 	draw_set_halign(0)
 	
 	text_border_bw(80, room_height/3 * 2 + 5, examine.nome)
 	text_border_bw(70, room_height/3 * 2 + 23, examine.desc)
 	
-	var _tamanho = 1.5
-	
-	draw_sprite_ext(
-		examine.spr, 
-		0, 
-		room_width/2 - sprite_get_width(examine.spr)*_tamanho/2, 
-		room_height/3 - sprite_get_height(examine.spr)*_tamanho/2,
-		_tamanho,
-		_tamanho,
-		0,
-		c_white,
-		1
-	)
-	
 	if keyboard_check_pressed(vk_enter) or keyboard_check_pressed(vk_escape) {
-		audio_play_sound(sfx_confirm, 10, 0)
+		audio_tocar(sfx_confirm, "menu")
 		examine = noone
 	}
 	
+}
+
+function item_precisa_confirmacao(_item){
+	if (!is_struct(_item)) return false
+	var _t = variable_struct_exists(_item, "type") ? _item.type : ""
+	if (_t == "ptas" || _t == "key" || _t == "treasure") return false
+	return true
+}
+
+function iniciar_pickup_drop(_drop_inst, _item){
+	if (!is_struct(_item)) exit
+	
+	global.pausa             = true
+	global.pickup_ativo      = true
+	global.pickup_item       = _item
+	global.pickup_drop_inst  = _drop_inst
+	global.pickup_confirmar  = item_precisa_confirmacao(_item)
+	global.pickup_opcao_sim  = true // Comeca selecionado em "Yes"
+	global.pickup_input_lock = 2    // Evita o mesmo aperto de E confirmar no mesmo frame
+	
+	if (!global.pickup_confirmar) {
+		// Itens chave, tesouros e ptas sao coletados imediatamente sem Yes/No
+		var _t = variable_struct_exists(_item, "type") ? _item.type : ""
+		if (_t == "ptas") {
+			global.ptas += _item.valor
+			audio_tocar(sfx_get_ptas, "menu")
+		} else {
+			// key / treasure (preparado para lista de chaves e tesouros)
+			audio_tocar(sfx_get_herb, "menu", 0.30)
+		}
+		if (instance_exists(_drop_inst)) {
+			instance_destroy(_drop_inst)
+		}
+		global.pickup_drop_inst = noone
+	} else {
+		audio_tocar(sfx_select, "menu")
+	}
+	
+	if (instance_exists(obj_player)) {
+		obj_player.key_interactive = false
+		obj_player.key_inventory   = false
+	}
+	io_clear()
+}
+
+function fechar_pickup_modal(){
+	global.pickup_ativo     = false
+	global.pickup_item      = noone
+	global.pickup_drop_inst = noone
+	global.pickup_confirmar = false
+	global.pausa            = false
+	if (instance_exists(obj_player)) {
+		obj_player.key_interactive = false
+		obj_player.key_inventory   = false
+	}
+	io_clear()
+}
+
+function atualizar_pickup_modal(){
+	if (!variable_global_exists("pickup_ativo") || !global.pickup_ativo) exit
+	
+	if (global.pickup_input_lock > 0) {
+		global.pickup_input_lock--
+		exit
+	}
+	
+	var _confirm = keyboard_check_pressed(vk_enter) || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space)
+	var _cancel  = keyboard_check_pressed(vk_escape)
+	
+	if (global.pickup_confirmar) {
+		// Alterna entre Yes e No
+		if (keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right)
+		|| keyboard_check_pressed(ord("A")) || keyboard_check_pressed(ord("D"))) {
+			global.pickup_opcao_sim = !global.pickup_opcao_sim
+			audio_tocar(sfx_cursor_in_select, "menu")
+		}
+		
+		if (_cancel) {
+			audio_tocar(sfx_select, "menu")
+			fechar_pickup_modal()
+			exit
+		}
+		
+		if (_confirm) {
+			if (global.pickup_opcao_sim) {
+				var _item = global.pickup_item
+				var _drop = global.pickup_drop_inst
+				var _res  = add_inventario_item(_item)
+				
+				if (_res == 1) {
+					// Coube na maleta principal
+					audio_tocar(sfx_get_herb, "menu", 0.30)
+					if (instance_exists(_drop)) instance_destroy(_drop)
+					fechar_pickup_modal()
+				} else if (_res == 2) {
+					// Maleta principal cheia: foi pra maleta secundaria e abre o inventario
+					audio_tocar(sfx_get_herb, "menu", 0.30)
+					if (instance_exists(_drop)) instance_destroy(_drop)
+					fechar_pickup_modal()
+					global.room_anterior = room
+					room_goto(rm_inventory)
+				} else {
+					// Sem espaco nem na maleta secundaria: mantem o drop no chao
+					audio_tocar(sfx_erro, "menu")
+					fechar_pickup_modal()
+				}
+			} else {
+				// Escolheu "No": item permanece no chao
+				audio_tocar(sfx_select, "menu")
+				fechar_pickup_modal()
+			}
+		}
+	} else {
+		// Aviso simples (ptas, key, treasure): qualquer confirmacao fecha e despausa
+		if (_confirm || _cancel) {
+			audio_tocar(sfx_confirm, "menu")
+			fechar_pickup_modal()
+		}
+	}
+}
+
+function draw_pickup_modal(_vx, _vy, _vw, _vh){
+	if (!variable_global_exists("pickup_ativo") || !global.pickup_ativo) exit
+	if (!is_struct(global.pickup_item)) exit
+	
+	var _item = global.pickup_item
+	
+	// Reaproveita exatamente o visual base do draw_examine
+	draw_item_showcase_base(_item, _vx, _vy, _vw, _vh, false)
+	
+	var _box_y = _vy + (_vh / 3) * 2
+	var _cx    = _vx + _vw / 2
+	
+	draw_set_font(f_menu)
+	draw_set_halign(1)
+	draw_set_valign(0)
+	
+	if (global.pickup_confirmar) {
+		var _nome_txt = variable_struct_exists(_item, "nome") ? _item.nome : "Item"
+		if (variable_struct_exists(_item, "type") && _item.type == "ammo" && variable_struct_exists(_item, "ammo")) {
+			_nome_txt += " (x" + string(_item.ammo) + ")"
+		}
+		
+		text_border_bw(_cx, _box_y + 18, "Take the " + _nome_txt + " ?")
+		
+		var _opt_y = _box_y + 52
+		var _yes_x = _cx - 42
+		var _no_x  = _cx + 42
+		
+		var _col_yes = global.pickup_opcao_sim ? #b3a999 : #7a6d79
+		var _col_no  = global.pickup_opcao_sim ? #7a6d79 : #b3a999
+		
+		text_border(_yes_x, _opt_y, "Yes", #49343d, _col_yes, 1)
+		text_border(_no_x,  _opt_y, "No",  #49343d, _col_no,  1)
+		
+		// Setinha estilo RE4 ao lado da opcao selecionada
+		var _tri_x = global.pickup_opcao_sim ? (_yes_x - 26) : (_no_x - 22)
+		var _tri_y = _opt_y + 8
+		draw_set_colour(#49343d)
+		draw_triangle(_tri_x - 1, _tri_y - 6, _tri_x - 1, _tri_y + 6, _tri_x + 9, _tri_y, false)
+		draw_set_colour(#b3a999)
+		draw_triangle(_tri_x, _tri_y - 5, _tri_x, _tri_y + 5, _tri_x + 8, _tri_y, false)
+	} else {
+		var _msg = ""
+		var _t = variable_struct_exists(_item, "type") ? _item.type : ""
+		if (_t == "ptas") {
+			_msg = "You got " + string(_item.valor) + " ptas."
+		} else {
+			var _nome_txt = variable_struct_exists(_item, "nome") ? _item.nome : "Item"
+			_msg = "You got " + _nome_txt + "."
+		}
+		text_border_bw(_cx, _box_y + 34, _msg)
+	}
+	
+	draw_set_halign(0)
+	draw_set_valign(0)
+	draw_set_colour(c_white)
 }
 
 function move_item(){
@@ -651,7 +856,7 @@ function move_item(){
 		if !_ocupado {
 			
 			if keyboard_check_pressed(vk_enter) {
-				audio_play_sound(sfx_confirm, 10, 0)
+				audio_tocar(sfx_confirm, "menu")
 				add_inventario_item(move, [cursor[0], cursor[1]])
 				
 				// Se moveu o item equipado, acompanha o novo slot dele!
@@ -669,7 +874,7 @@ function move_item(){
 		}
 		else{
 			
-			if keyboard_check_pressed(vk_enter) audio_play_sound(sfx_erro, 10, 0)
+			if keyboard_check_pressed(vk_enter) audio_tocar(sfx_erro, "menu")
 			draw_set_colour(c_red)
 		
 		}
@@ -719,7 +924,7 @@ function combine_item(){
 			combine = noone
 			cursor[0] = old_x
 			cursor[1] = old_y
-			audio_play_sound(sfx_confirm, 10, 0)
+			audio_tocar(sfx_confirm, "menu")
 			exit
 		}
 	
@@ -777,7 +982,7 @@ function combine_item(){
 				
 					if keyboard_check_pressed(vk_enter) {
 						
-						audio_play_sound(sfx_confirm, 10, 0)
+						audio_tocar(sfx_confirm, "menu")
 						//show_message(global.inventory[cursor[0], cursor[1]].herb)
 					
 						var m1 = combine
@@ -823,7 +1028,7 @@ function combine_item(){
 				
 					if keyboard_check_pressed(vk_enter) {
 						
-						audio_play_sound(sfx_confirm, 10, 0)
+						audio_tocar(sfx_confirm, "menu")
 						
 						var a1 = global.inventory[cursor[0], cursor[1]].ammo
 						global.inventory[cursor[0], cursor[1]].ammo = combine.ammo 
@@ -843,7 +1048,7 @@ function combine_item(){
 		
 		if keyboard_check_pressed(vk_enter){
 		
-			audio_play_sound(sfx_erro, 10, 0)
+			audio_tocar(sfx_erro, "menu")
 		
 		}
 		
@@ -872,7 +1077,7 @@ function desenha_cursor(){
 		or is_array(_slot) and (_slot[0] = cursor[0] and _slot[1] = cursor[1]){
 			draw_set_alpha(.15)
 			
-			draw_rectangle(_x, _oh, _x+cel+2, _oh+cel+2, 0)
+			draw_rectangle(_x - (fade_transition*10), _oh, _x+cel+2 - (fade_transition*10), _oh+cel+2, 0)
 		
 			if (cursor[0] = i and cursor[1] = j){
 				cursor_x = _x-1
@@ -897,7 +1102,7 @@ function desenha_equip(){
 	and j == global.equiped_slot[1]{
 		
 		draw_set_alpha(1)
-		text_border_bw(_x+5, _oh+3, "E")
+		text_border_bw(_x+5 - (fade_transition*10), _oh+3, "E")
 		
 		draw_set_alpha(.15)
 		draw_set_colour(c_white)
@@ -1208,11 +1413,11 @@ function rotate(_slot = move, _cancel = false){
 	
 	if cursor[0] + _slot.size[1] > size[0]
 	or cursor[1] + _slot.size[0] > size[1] {
-		audio_play_sound(sfx_erro, 10, 0)
+		audio_tocar(sfx_erro, "menu")
 		if !_cancel exit
 	}
 	
-	audio_play_sound(sfx_confirm, 10, 0)
+	audio_tocar(sfx_confirm, "menu")
 	
 	_rotate = !_rotate
 	
@@ -1404,7 +1609,7 @@ function audio_cursor(){
 	or keyboard_check_pressed(vk_down) or keyboard_check_pressed(ord("S"))
 	or keyboard_check_pressed(vk_up) or keyboard_check_pressed(ord("W")){
 	
-		audio_play_sound(sfx_cursor, 10, 0)
+		audio_tocar(sfx_cursor, "menu")
 	
 	}
 

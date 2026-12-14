@@ -9,8 +9,9 @@ function player_sprite(){
 	|| state == player_state.walk
 	|| state == player_state.run
 	|| state == player_state.danger_idle
-	|| state == player_state.danger_walk) {
-		image_speed = 1
+	|| state == player_state.danger_walk
+	|| state == player_state.danger_run) {
+		image_speed = (state == player_state.danger_run) ? 1.3 : ((state == player_state.danger_walk) ? 0.85 : 1)
 		dir_movimento()
 	}
 	

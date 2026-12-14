@@ -1,6 +1,14 @@
 if (global.pausa) {
+	if (!variable_instance_exists(id, "pausa_salva") || !pausa_salva) {
+		pausa_img_speed = image_speed;
+		pausa_salva = true;
+	}
 	image_speed = 0;
+	if (alarm[0] > 0) alarm[0]++;
 	exit;
+} else if (variable_instance_exists(id, "pausa_salva") && pausa_salva) {
+	image_speed = pausa_img_speed;
+	pausa_salva = false;
 }
 
 // Timers

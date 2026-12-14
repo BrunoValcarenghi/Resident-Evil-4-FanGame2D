@@ -45,7 +45,8 @@ enum player_state {
 	hit,         // 7
 	death,       // 8
 	danger_idle, // 9
-	danger_walk  // 10
+	danger_walk, // 10
+	danger_run   // 11
 }
 
 // Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
@@ -95,7 +96,7 @@ iniciar_chute = function(_alvo) {
 	invencible = true; // i-frames durante o chute igual no RE4
 	dir_angulo(point_direction(x, y, _alvo.x, _alvo.y));
 	key_interactive = false; // evita pegar drop no chao no mesmo aperto de E
-	audio_escolher(sfx_kick_list, 1.0, 0.97, 1.03);
+	audio_escolher(sfx_kick_list, 1.0, 0.97, 1.03, "voice");
 };
 
 // Executa o estado de chute giratorio
@@ -132,7 +133,7 @@ estado_chute = function() {
 		}
 
 		if (_acertou) {
-			audio_play_sound(sfx_impact, 12, false, global.volume);
+			audio_tocar(sfx_impact, "sfx", 1.0, false, 1, 1, 12);
 			shake(8);
 		}
 	}
@@ -184,7 +185,7 @@ tentar_recarregar = function() {
 	
 	// Toca o som de recarga da arma equipada
 	var _snd_reload = variable_struct_exists(_weapon, "sfx_reload") ? _weapon.sfx_reload : sfx_handgun_reload;
-	reload_sound_id = audio_play_sound(_snd_reload, 10, false, global.volume);
+	reload_sound_id = audio_tocar(_snd_reload, "sfx", 1.0, false, 1, 1, 10);
 	
 	state = player_state.reload;
 	hsp = 0;
@@ -229,11 +230,11 @@ controle_status = function(){
 	
 	var _em_perigo = (global.hp <= 400); // Estado critico RE4 classico (abaixo de ~1.66 barras)
 	
-	// Aim, run, walk/danger_walk e idle/danger_idle
+	// Aim, run/danger_run, walk/danger_walk e idle/danger_idle
 	if (key_aim) {
 		state = player_state.aim;
 	} else if (hsp != 0 || vsp != 0) {
-		if (key_sprint) state = player_state.run;
+		if (key_sprint) state = _em_perigo ? player_state.danger_run : player_state.run;
 		else state = _em_perigo ? player_state.danger_walk : player_state.walk;
 	} else {
 		state = _em_perigo ? player_state.danger_idle : player_state.idle;
@@ -443,6 +444,25 @@ sprites = [
 		],
 	],
 	// 10 - danger_walk
+	[
+		//pistol
+		[
+			spr_player_pistol_danger_walk_d, 
+			spr_player_pistol_danger_walk_sd, 
+			spr_player_pistol_danger_walk_s, 
+			spr_player_pistol_danger_walk_st, 
+			spr_player_pistol_danger_walk_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_danger_walk_d, 
+			spr_player_shotgun_danger_walk_sd, 
+			spr_player_shotgun_danger_walk_s, 
+			spr_player_shotgun_danger_walk_st, 
+			spr_player_shotgun_danger_walk_t
+		],
+	],
+	// 11 - danger_run (usa os mesmos sprites do danger_walk)
 	[
 		//pistol
 		[

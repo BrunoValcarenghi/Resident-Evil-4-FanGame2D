@@ -3,7 +3,7 @@ function button_hover_1(){
 	//cor
 	if place_meeting(x, y, obj_cursor){
 		
-		if color != h_color and image_alpha = 1 audio_play_sound(sfx_cursor, 20, 0, .3)
+		if color != h_color and image_alpha = 1 audio_tocar(sfx_cursor, "menu", 0.7, false, 1, 1, 20)
 		
 		color = h_color
 		b_color = hb_color
@@ -28,7 +28,7 @@ function button_hover_2(){
 	//cor
 	if place_meeting(x, y, obj_cursor){
 		
-		if color != h_color and image_alpha = 1 audio_play_sound(sfx_cursor, 20, 0, .3)
+		if color != h_color and image_alpha = 1 audio_tocar(sfx_cursor, "menu", 0.7, false, 1, 1, 20)
 		
 		color = h_color
 		b_color = hb_color

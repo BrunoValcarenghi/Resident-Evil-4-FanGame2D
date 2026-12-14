@@ -18,7 +18,17 @@ else window_set_fullscreen(false);
 // start global variables
 // inicializar variables globales
 // iniciar variaveis globais
-global.volume = 1
+// Volumes separados (0..1 - prontos para o menu de Configuracoes e futuro sistema de Save)
+global.volume        = 1.0; // Volume geral / SFX de jogo (0..1)
+global.volume_voice  = 1.0; // Volume das falas / vozes (0..1)
+global.volume_menu   = 1.0; // Volume dos sons de menu / inventario / HUD (0..1)
+global.volume_musica = 1.0; // Volume da musica de fundo (0..1 - preparado para futuras musicas)
+
+// Controle de musica e pausa automatica de audios de gameplay ao trocar de room
+global.bgm_sound_id       = -1;
+global.gameplay_audio_ids = [];
+global.room_paused_audios = {};
+global.ultima_room        = room;
 global.maleta = 0
 global.maleta_size = global.maletas[global.maleta][1]
 
@@ -30,6 +40,15 @@ global.hp_draw     = global.hp; // valor suavizado (lerp) para animar a barra co
 global.ptas = 0;
 global.equiped = 0;
 global.equiped_slot = [0, 0];
+
+// Estado da tela de coleta de drops / pausa
+global.pausa             = false;
+global.pickup_ativo      = false;
+global.pickup_item       = noone;
+global.pickup_drop_inst  = noone;
+global.pickup_confirmar  = false;
+global.pickup_opcao_sim  = true;
+global.pickup_input_lock = 0;
 
 if global.inventory = noone {
 	zerar_inventario()

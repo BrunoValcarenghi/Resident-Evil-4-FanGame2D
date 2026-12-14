@@ -7,7 +7,7 @@ function damage(_dmg = 300){
 		global.hp = max(0, global.hp - _dmg);
 		
 		// Som de impacto + voz do Leon (alternando entre as 5 variacoes de dano ou som de morte)
-		audio_play_sound(sfx_impact, 10, false, global.volume);
+		audio_tocar(sfx_impact, "sfx", 1.0, false, 1, 1, 10);
 		
 		if (global.hp > 0) {
 			// Se tomou dano no meio de uma recarga, interrompe o som do reload
@@ -20,10 +20,10 @@ function damage(_dmg = 300){
 			obj_player.image_index = 0;
 			obj_player.alarm[1] = -1; // timer de 0.7s so comeca quando a animacao de hit terminar
 			
-			audio_escolher(obj_player.sfx_damage_list, 1.0, 0.97, 1.03);
+			audio_escolher(obj_player.sfx_damage_list, 1.0, 0.97, 1.03, "voice");
 		} else {
 			obj_player.alarm[1] = obj_player.invencible_time;
-			audio_play_sound(sfx_leon_death_1, 12, false, global.volume);
+			audio_tocar(sfx_leon_death_1, "voice", 1.0, false, 1, 1, 12);
 		}
 	
 	}

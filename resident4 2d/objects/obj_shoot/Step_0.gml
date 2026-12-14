@@ -1,3 +1,15 @@
+if (global.pausa) {
+	if (!variable_instance_exists(id, "pausa_salva") || !pausa_salva) {
+		pausa_speed = speed;
+		pausa_salva = true;
+	}
+	speed = 0;
+	exit;
+} else if (variable_instance_exists(id, "pausa_salva") && pausa_salva) {
+	speed = pausa_speed;
+	pausa_salva = false;
+}
+
 if (place_meeting(x, y, obj_col)) {
 	instance_destroy();
 	exit;
