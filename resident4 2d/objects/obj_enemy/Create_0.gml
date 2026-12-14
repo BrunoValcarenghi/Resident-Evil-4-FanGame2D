@@ -31,6 +31,12 @@ spd_walk_chase = 0.72; // Velocidade intermediaria andando atras do player
 spd_chase      = 1.35; // Sprint rapido em rajadas mais longas
 spd = spd_walk;
 
+// Colisao fisica entre entidades (inimigos <-> inimigos e inimigos <-> player)
+col_radius = 7;
+push_mass  = 1.0;
+vel_x      = 0;
+vel_y      = 0;
+
 // Deteccao e patrulha
 detect_range       = 250;
 lose_range         = 600;

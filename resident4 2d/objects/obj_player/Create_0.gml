@@ -21,6 +21,12 @@ spd = wlk
 hsp = 0
 vsp = 0
 
+// Colisao fisica entre entidades (player <-> inimigos)
+col_radius = 7;
+push_mass  = 1.0;
+vel_x      = 0;
+vel_y      = 0;
+
 //directions:
 //primeiro digito
 // 0 = down
@@ -51,7 +57,7 @@ enum player_state {
 
 // Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
 kick_damage      = 300;
-kick_aoe_range   = 44;  // Derruba o alvo e outros inimigos bem proximos!
+kick_aoe_range   = 35;  // Derruba o alvo e outros inimigos bem proximos!
 kick_hit_frame   = 10;  // Frame exato em que a perna estende no sprite (21 frames)
 kick_anim_speed  = 1.6;
 kick_hit_done    = false;

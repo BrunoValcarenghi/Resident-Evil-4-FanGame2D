@@ -68,6 +68,10 @@ switch (state) {
 
 }
 
+// Velocidade real deste frame para o sistema de empurrao entre entidades
+vel_x = hsp;
+vel_y = vsp;
+
 player_sprite()
 
 // Passos do Leon alternando entre as 3 variacoes de sfx_leon_step

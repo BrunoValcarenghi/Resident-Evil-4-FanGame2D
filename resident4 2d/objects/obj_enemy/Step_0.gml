@@ -11,6 +11,10 @@ if (global.pausa) {
 	pausa_salva = false;
 }
 
+// Guarda posicao antes do movimento para calcular velocidade real do frame (usada no empurrao)
+var _frame_start_x = x;
+var _frame_start_y = y;
+
 // Timers
 if (hit_flash > 0) hit_flash--;
 if (attack_cooldown > 0) attack_cooldown--;
@@ -164,13 +168,6 @@ switch (state) {
 
 		sprite_index = get_anim_sprite("chase");
 		mp_potential_step_object(obj_player.x, obj_player.y, spd, obj_col);
-
-		// Separacao suave entre inimigos para nao empilhar
-		var _other = instance_place(x, y, obj_enemy);
-		if (_other != noone && _other.state != enemy_state.dead && _other.state != enemy_state.fall) {
-			var _push_dir = point_direction(_other.x, _other.y, x, y);
-			move_step(lengthdir_x(0.5, _push_dir), lengthdir_y(0.5, _push_dir));
-		}
 		break;
 	}
 
@@ -215,13 +212,6 @@ switch (state) {
 
 		sprite_index = get_anim_sprite("walk");
 		mp_potential_step_object(obj_player.x, obj_player.y, spd, obj_col);
-
-		// Separacao suave entre inimigos
-		var _other = instance_place(x, y, obj_enemy);
-		if (_other != noone && _other.state != enemy_state.dead && _other.state != enemy_state.fall) {
-			var _push_dir = point_direction(_other.x, _other.y, x, y);
-			move_step(lengthdir_x(0.5, _push_dir), lengthdir_y(0.5, _push_dir));
-		}
 		break;
 	}
 
@@ -420,6 +410,10 @@ if (mostrar_chute) {
 	desenho_tecla_timer = lerp(desenho_tecla_timer, 0, 0.25);
 	if (desenho_tecla_timer < 0.2) desenho_tecla_timer = 0;
 }
+
+// Velocidade real deste frame para o sistema de empurrao entre entidades
+vel_x = x - _frame_start_x;
+vel_y = y - _frame_start_y;
 
 // Profundidade top-down (caidos em fall e mortos ficam por baixo do player)
 depth = (state == enemy_state.dead || state == enemy_state.fall) ? (-y + 50) : -y;
