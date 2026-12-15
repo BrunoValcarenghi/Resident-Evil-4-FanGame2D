@@ -364,7 +364,7 @@ spawn_sangue = function(_asset, _px, _py) {
 };
 
 // Recebe dano (tiro, faca, chute, granada, etc.)
-take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = false, _head_pop = false, _hit_x = x, _hit_y = y, _eh_headshot = false) {
+take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = false, _head_pop = false, _hit_x = x, _hit_y = y, _eh_headshot = false, _kb_override = -1) {
 	if (state == enemy_state.dead) exit;
 	if (state == enemy_state.fall && is_dying) exit;
 
@@ -386,7 +386,7 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 	// Se estiver em pe, aplica empurrao e vira pro atacante; caido/levantando nao gira nem trava animacao
 	if (!_no_chao_ou_levantando) {
 		var _kb_dir = point_direction(_from_x, _from_y, x, y);
-		var _kb_force = _knockdown ? 3.5 : 2.0;
+		var _kb_force = (_kb_override >= 0) ? _kb_override : (_knockdown ? 4.5 : 2.0);
 		kb_x = lengthdir_x(_kb_force, _kb_dir);
 		kb_y = lengthdir_y(_kb_force, _kb_dir);
 		update_facing(point_direction(x, y, _from_x, _from_y));

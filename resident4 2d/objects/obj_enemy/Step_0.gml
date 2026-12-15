@@ -21,11 +21,11 @@ if (attack_cooldown > 0) attack_cooldown--;
 if (ranged_cooldown > 0) ranged_cooldown--;
 if (spot_cooldown > 0) spot_cooldown--;
 
-// Knockback suave respeitando paredes
+// Knockback suave respeitando paredes (pixel a pixel sem travar antes da parede)
 if (abs(kb_x) > 0.05 || abs(kb_y) > 0.05) {
-	move_step(kb_x, kb_y);
-	kb_x *= 0.75;
-	kb_y *= 0.75;
+	mover_entidade_seguro(id, kb_x, kb_y);
+	kb_x *= 0.80;
+	kb_y *= 0.80;
 } else {
 	kb_x = 0;
 	kb_y = 0;

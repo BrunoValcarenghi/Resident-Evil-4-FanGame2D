@@ -69,6 +69,7 @@ knife_stagger	 = .5;
 // Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
 kick_damage      = 300;
 kick_aoe_range   = 35;  // Derruba o alvo e outros inimigos bem proximos!
+kick_knockback   = 7.5; // Forca do empurrao pra tras (~37px de deslocamento total)
 kick_hit_frame   = 10;  // Frame exato em que a perna estende no sprite (21 frames)
 kick_anim_speed  = 1.6;
 kick_hit_done    = false;
@@ -136,6 +137,7 @@ estado_chute = function() {
 		var _py = y;
 		var _dmg = kick_damage;
 		var _aoe = kick_aoe_range;
+		var _kb  = kick_knockback;
 		var _alvo = kick_target;
 		var _acertou = false;
 
@@ -143,7 +145,7 @@ estado_chute = function() {
 			if (state != enemy_state.dead) {
 				var _d = point_distance(x, y, _px, _py);
 				if (id == _alvo || _d <= _aoe) {
-					take_damage(_dmg, _px, _py, 0, true); // knockdown = true -> fall -> get_up / dead!
+					take_damage(_dmg, _px, _py, 0, true, false, x, y, false, _kb); // knockdown + knockback forte do chute!
 					_acertou = true;
 				}
 			}
