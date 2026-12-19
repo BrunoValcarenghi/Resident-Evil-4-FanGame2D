@@ -48,7 +48,10 @@ lose_range         = 600;
 walk_chase_range   = 65;  // Perto do Leon diminui do sprint para o walk_chase
 chase_timer        = 0;   // Duracao maxima da rajada de chase antes de voltar pra walk_chase
 walk_chase_timer   = 0;   // Tempo em walk_chase antes de poder dar outra rajada de chase
-alert_radius     = 500;  // Raio em que outros inimigos sao alertados quando este aponta (spot)
+alert_radius        = 500;  // Raio em que outros inimigos sao alertados quando este aponta (spot)
+damage_alert_radius = 50;   // Raio bem proximo: se este levar tiro, o aliado mais perto (<= 50px) aponta e chama o resto!
+hearing_mult        = 1.0;  // Multiplicador de audicao de tiros (futuro Garrador pode usar 2.5+)
+aggro_timer         = 0;    // Mantem perseguicao por alguns segundos ao ser alertado/atingido de longe
 patrol_radius    = 80;
 use_spot_anim    = true; // Se true, toca animacao "spot" na 1a vez que ve o player ou ao chamar outros
 has_spotted      = false;
@@ -271,11 +274,11 @@ tem_inimigo_para_alertar = function() {
 	return _achou;
 };
 
-// Alerta outros inimigos num raio de distancia quando este entra em "spot" (apontando)
-alertar_proximos = function() {
+// Alerta outros inimigos num raio de distancia (usado no fim do spot ou ao levar tiro)
+alertar_proximos = function(_raio_custom = -1) {
 	var _ox = x;
 	var _oy = y;
-	var _raio = alert_radius;
+	var _raio = (_raio_custom >= 0) ? _raio_custom : alert_radius;
 	var _eu = id;
 
 	with (obj_enemy) {
@@ -283,10 +286,47 @@ alertar_proximos = function() {
 		&& (state == enemy_state.idle || state == enemy_state.walk)
 		&& point_distance(x, y, _ox, _oy) <= _raio) {
 			has_spotted = true;
+			aggro_timer = 240; // ~4s perseguindo mesmo se o player estiver alem de lose_range
 			if (instance_exists(obj_player)) {
 				update_facing(point_direction(x, y, obj_player.x, obj_player.y));
 			}
 			set_state(enemy_state.chase, "chase");
+		}
+	}
+};
+
+// Quando este inimigo leva dano, o aliado mais proximo (<= _raio, padrao 50px) entra em "spot" (aponta)
+// e ao terminar de apontar alerta todos os outros dentro de alert_radius!
+alertar_mais_proximo_com_spot = function(_raio_custom = -1) {
+	var _ox = x;
+	var _oy = y;
+	var _raio = (_raio_custom >= 0) ? _raio_custom : damage_alert_radius;
+	var _eu = id;
+	var _mais_perto = noone;
+	var _menor_dist = _raio + 1;
+
+	with (obj_enemy) {
+		if (id != _eu && (state == enemy_state.idle || state == enemy_state.walk)) {
+			var _d = point_distance(x, y, _ox, _oy);
+			if (_d <= _raio && _d < _menor_dist) {
+				_menor_dist = _d;
+				_mais_perto = id;
+			}
+		}
+	}
+
+	if (_mais_perto != noone) {
+		with (_mais_perto) {
+			has_spotted = true;
+			aggro_timer = 240;
+			if (instance_exists(obj_player)) {
+				update_facing(point_direction(x, y, obj_player.x, obj_player.y));
+			}
+			if (use_spot_anim && spr.spot[facing] != noone) {
+				set_state(enemy_state.spot, "spot");
+			} else {
+				set_state(enemy_state.chase, "chase");
+			}
 		}
 	}
 };
@@ -372,6 +412,10 @@ take_damage = function(_dmg, _from_x, _from_y, _stagger_power = 1, _knockdown = 
 
 	hp -= _dmg;
 	hit_flash = 8;
+	aggro_timer = 240;
+
+	// Se houver um aliado bem perto (<= 50px), o mais proximo aponta (spot) para alertar o resto
+	alertar_mais_proximo_com_spot(damage_alert_radius);
 
 	// Particulas de sangue (ef_blood no corpo, ef_blood_head na cabeca / head pop)
 	if (_head_pop) {

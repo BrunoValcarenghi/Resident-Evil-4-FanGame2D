@@ -20,6 +20,7 @@ if (hit_flash > 0) hit_flash--;
 if (attack_cooldown > 0) attack_cooldown--;
 if (ranged_cooldown > 0) ranged_cooldown--;
 if (spot_cooldown > 0) spot_cooldown--;
+if (aggro_timer > 0) aggro_timer--;
 
 // Knockback suave respeitando paredes (pixel a pixel sem travar antes da parede)
 if (abs(kb_x) > 0.05 || abs(kb_y) > 0.05) {
@@ -132,7 +133,7 @@ switch (state) {
 		image_speed = 1;
 		spd = spd_chase;
 
-		if (!_player_exists || _dist_player > lose_range) {
+		if (!_player_exists || (_dist_player > lose_range && aggro_timer <= 0)) {
 			alarm[0] = irandom_range(40, 100);
 			set_state(enemy_state.idle, "idle");
 			break;
@@ -178,7 +179,7 @@ switch (state) {
 		image_speed = 1;
 		spd = spd_walk_chase;
 
-		if (!_player_exists || _dist_player > lose_range) {
+		if (!_player_exists || (_dist_player > lose_range && aggro_timer <= 0)) {
 			alarm[0] = irandom_range(40, 100);
 			set_state(enemy_state.idle, "idle");
 			break;

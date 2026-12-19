@@ -35,6 +35,15 @@ switch (state) {
 	case player_state.aim:
 		hsp = 0
 		vsp = 0
+		// Tremida curta e rapida em pixels ao redor da origem (nao se afasta do mouse mesmo de longe)
+		aim_sway_timer += 1 / max(1, game_get_speed(gamespeed_fps));
+		var _wpn_aim = get_equipped_weapon();
+		var _sway_mult = (is_struct(_wpn_aim) && variable_struct_exists(_wpn_aim, "aim_sway")) ? (_wpn_aim.aim_sway / 2.2) : 1.0;
+		var _max_px = 1.0 * _sway_mult; // Deslocamento bem curtinho (~1px ao redor do cursor)
+		if (global.hp <= 400) _max_px *= 1.5;
+		var _tremor_px = (sin(aim_sway_timer * 11.0) * 0.6 + sin(aim_sway_timer * 17.5 + 1.4) * 0.15) * _max_px;
+		var _dist_m = max(24, point_distance(x, y, mouse_x, mouse_y));
+		aim_sway_angle = radtodeg(arctan2(_tremor_px, _dist_m));
 		controle_status()
 		if (state == player_state.aim) shoot()
 		break;
