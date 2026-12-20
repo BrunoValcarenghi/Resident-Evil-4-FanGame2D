@@ -65,6 +65,29 @@ alpha_teto_acima = 1;
 fade_vel_in      = 0.25; // velocidade da sala nova aparecendo
 fade_vel_out     = 0.10; // velocidade da sala antiga sumindo (bem mais suave)
 
+// Sombra exata (#49343D com alpha 198/255) em TODA a silhueta da camada de baixo (sem recorte/borda)
+cor_sombra_escada   = #49343D;
+alpha_sombra_escada = 198 / 255;
+
+draw_camada_escurecida = function(_frame, _alpha) {
+	draw_interior(_frame, _alpha);
+	gpu_set_fog(true, cor_sombra_escada, 0, 0);
+	draw_interior(_frame, _alpha * alpha_sombra_escada);
+	gpu_set_fog(false, c_white, 0, 0);
+};
+
+// Retorna o alpha atual de uma sala pelo nome (usado por obj_escuro_interior / obj_claro_interior)
+get_alpha_sala = function(_nome) {
+	switch (_nome) {
+		case "entrada":  return alpha_entrada;
+		case "sala":     return alpha_sala;
+		case "escada":   return alpha_escada;
+		case "escada_2": return alpha_escada_2;
+		case "dentro":   return max(alpha_entrada, alpha_sala, alpha_escada, alpha_escada_2);
+	}
+	return 0;
+};
+
 // Colisoes manuais da Room:
 // - cols_externa: obj_col colocados na area da casa (desativados quando entrar na casa)
 // - cols_interna: obj_col_interior colocados manualmente dentro da casa (ativados quando entrar na casa)
@@ -208,10 +231,11 @@ criar_camada = function(_depth) {
 camada_acima = criar_camada(-(y + y_frente));
 
 // Desenha um frame da casa:
-// - draw_interior(index, alpha)          -> desenha abaixo do player (depth da casa)
-// - draw_interior(index, alpha, true)    -> desenha acima do player (obj_camada_interior)
-// - draw_interior(index, alpha, camada)  -> desenha em uma camada especifica criada com criar_camada(depth)
-draw_interior = function(_index, _alpha = 1, _camada = noone) {
+// - draw_interior(index, alpha)                  -> desenha abaixo do player (depth da casa)
+// - draw_interior(index, alpha, true)            -> desenha acima do player (obj_camada_interior)
+// - draw_interior(index, alpha, camada)          -> desenha em uma camada especifica criada com criar_camada(depth)
+// - draw_interior(index, alpha, noone, cor)      -> desenha abaixo do player com cor/escurecimento (image_blend)
+draw_interior = function(_index, _alpha = 1, _camada = noone, _cor = c_white) {
 	if (is_bool(_camada)) {
 		if (_camada) {
 			if (instance_exists(camada_acima)) camada_acima.add_desenho(_index, _alpha);
@@ -222,5 +246,5 @@ draw_interior = function(_index, _alpha = 1, _camada = noone) {
 		exit;
 	}
 
-	draw_sprite_ext(sprite_index, _index, x, y, 1, 1, 0, c_white, _alpha);
+	draw_sprite_ext(sprite_index, _index, x, y, 1, 1, 0, _cor, _alpha);
 };

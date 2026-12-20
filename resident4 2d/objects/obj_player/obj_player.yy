@@ -34,8 +34,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_player_pistol_idle_d",
-    "path":"sprites/spr_player_pistol_idle_d/spr_player_pistol_idle_d.yy",
+    "name":"spr_player_pistol_idle_sd",
+    "path":"sprites/spr_player_pistol_idle_sd/spr_player_pistol_idle_sd.yy",
   },
   "spriteMaskId":null,
   "visible":true,

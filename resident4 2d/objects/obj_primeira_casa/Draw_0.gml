@@ -67,10 +67,12 @@ if (alpha_sala > 0 && sala_atual != "sala") {
 	draw_interior(9, alpha_sala, true);
 }
 if (alpha_escada > 0 && sala_atual != "escada") {
+	draw_camada_escurecida(15, alpha_escada);
 	draw_interior(12, alpha_escada);
 	draw_interior(11, alpha_escada, true);
 }
 if (alpha_escada_2 > 0 && sala_atual != "escada_2") {
+	draw_camada_escurecida(12, alpha_escada_2);
 	draw_interior(15, alpha_escada_2);
 	draw_interior(14, alpha_escada_2, true);
 }
@@ -83,9 +85,11 @@ if (sala_atual == "entrada" && alpha_entrada > 0) {
 	draw_interior(8, alpha_sala);
 	draw_interior(9, alpha_sala, true);
 } else if (sala_atual == "escada" && alpha_escada > 0) {
+	draw_camada_escurecida(15, alpha_escada);
 	draw_interior(12, alpha_escada);
 	draw_interior(11, alpha_escada, true);
 } else if (sala_atual == "escada_2" && alpha_escada_2 > 0) {
+	draw_camada_escurecida(12, alpha_escada_2);
 	draw_interior(15, alpha_escada_2);
 	draw_interior(14, alpha_escada_2, true);
 }
