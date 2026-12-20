@@ -187,10 +187,17 @@ inicializar_colisoes = function() {
 		}
 	}
 
+	// Colisoes de mobilia/objetos baixos marcados como interior = true dentro da casa
+	with (obj_col_objeto) {
+		if (interior && x >= _casa.x - 4 && x <= _casa.x + 268 && y >= _casa.y && y <= _casa.y + 270) {
+			array_push(_casa.cols_interna, id);
+		}
+	}
+
 	aplicar_colisoes(sala_atual != "fora", global.andar);
 };
 
-// Liga/desliga colisoes externas e filtra colisoes internas pelo andar atual (obj_col_interior.andar)
+// Liga/desliga colisoes externas e filtra colisoes internas pelo andar atual (obj_col_interior / obj_col_objeto)
 aplicar_colisoes = function(_dentro, _andar = 1) {
 	set_col_grupo(cols_externa, !_dentro, spr_col);
 
@@ -200,8 +207,9 @@ aplicar_colisoes = function(_dentro, _andar = 1) {
 		if (instance_exists(_c)) {
 			var _col_andar = variable_instance_exists(_c, "andar") ? _c.andar : 1;
 			var _ativo = _dentro && (_col_andar == _andar);
-			_c.sprite_index = _ativo ? spr_col_interior : -1;
-			_c.mask_index   = _ativo ? spr_col_interior : -1;
+			var _spr   = object_get_sprite(_c.object_index);
+			_c.sprite_index = _ativo ? _spr : -1;
+			_c.mask_index   = _ativo ? _spr : -1;
 		}
 	}
 };

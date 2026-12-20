@@ -209,8 +209,9 @@ function draw_mira_laser(){
 		var _tx = _start_x + lengthdir_x(_d, _ang);
 		var _ty = _start_y + lengthdir_y(_d, _ang);
 
-		// 1) Parede (obj_col)
-		if (collision_point(_tx, _ty, obj_col, false, true) != noone) {
+		// 1) Parede (obj_col) - ignora obj_col_objeto (tiro e laser passam por cima de mesas/mobilias)
+		var _cw = collision_point(_tx, _ty, obj_col, false, true);
+		if (_cw != noone && _cw.object_index != obj_col_objeto) {
 			_hit_x = _tx; _hit_y = _ty; _dist = _d; _bateu = true;
 			break;
 		}
@@ -235,10 +236,11 @@ function draw_mira_laser(){
 			var _rx = _hit_x - lengthdir_x(_r, _ang);
 			var _ry = _hit_y - lengthdir_y(_r, _ang);
 			var _c_wall = collision_point(_rx, _ry, obj_col, false, true);
+			var _val_wall = (_c_wall != noone && _c_wall.object_index != obj_col_objeto);
 			var _c_inim = collision_point(_rx, _ry, obj_enemy, false, true);
 			var _c_corv = collision_point(_rx, _ry, obj_corvo, false, true);
 			var _val_inim = (_c_inim != noone && _c_inim.state != enemy_state.dead && _c_inim.state != enemy_state.fall);
-			if (_c_wall == noone && !_val_inim && _c_corv == noone) break;
+			if (!_val_wall && !_val_inim && _c_corv == noone) break;
 			_hit_x = _rx;
 			_hit_y = _ry;
 			_dist  = max(0, _dist - 1);
