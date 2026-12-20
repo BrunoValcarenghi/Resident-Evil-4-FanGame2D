@@ -27,29 +27,35 @@ if (_mx != 0 && _my != 0) {
 
 #region //collision
 
-if (place_meeting(x+hsp, y, obj_col)){
-	
-	while (!place_meeting(x+sign(hsp), y, obj_col)){
-	x = x + sign(hsp)
+if (hsp != 0 && place_meeting(x + hsp, y, obj_col)) {
+	var _sx = sign(hsp);
+	var _passos_x = ceil(abs(hsp));
+	repeat (_passos_x) {
+		if (!place_meeting(x + _sx, y, obj_col)) {
+			x += _sx;
+		} else {
+			break;
+		}
 	}
-	
-	hsp = 0
-
+	hsp = 0;
 }
 
-x += hsp
+x += hsp;
 
-if (place_meeting(x, y+vsp, obj_col)){
-	
-	while (!place_meeting(x, y+sign(vsp), obj_col)){
-	y = y + sign(vsp)
+if (vsp != 0 && place_meeting(x, y + vsp, obj_col)) {
+	var _sy = sign(vsp);
+	var _passos_y = ceil(abs(vsp));
+	repeat (_passos_y) {
+		if (!place_meeting(x, y + _sy, obj_col)) {
+			y += _sy;
+		} else {
+			break;
+		}
 	}
-	
-	vsp = 0
-
+	vsp = 0;
 }
 
-y += vsp
+y += vsp;
 #endregion
 
 }

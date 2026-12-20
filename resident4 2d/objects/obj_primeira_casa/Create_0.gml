@@ -1,0 +1,201 @@
+distancia_master = 1;
+
+// Linha divisoria Y (relativa ao topo da sprite) que separa "na frente" e "atras" da varanda
+// Baseado na colisao da grade da varanda (y = 380..384 com a casa em y = 96 -> offset ~286)
+y_frente = 286;
+
+// Zonas internas da casa (coordenadas relativas ao x, y da sprite 264x317)
+zona_entrada = { x1: 13, y1: 145, x2: 172, y2: 236, y2_sair: 256 };
+
+// Estado atual do player na casa: "fora", "entrada", "sala", "escada"
+sala_atual    = "fora";
+dentro_antes  = undefined;
+
+// Empurrao suave nas portas laterais (impede o Leon de ficar parado no meio da parede dupla)
+empurrao_ativo  = false;
+empurrao_alvo_x = 0;
+empurrao_vel    = .5;
+empurrao_timer  = 0;
+
+iniciar_empurrao = function(_alvo_x) {
+	empurrao_ativo  = true;
+	empurrao_alvo_x = _alvo_x;
+	empurrao_timer  = 30; // limite maximo (~0.5s) pra nunca travar brigando com um Ganado na porta
+};
+
+atualizar_empurrao = function() {
+	if (!empurrao_ativo) return;
+	if (!instance_exists(obj_player)) {
+		empurrao_ativo = false;
+		return;
+	}
+	if (variable_global_exists("pausa") && global.pausa) return;
+
+	empurrao_timer--;
+	if (empurrao_timer <= 0) {
+		empurrao_ativo = false;
+		return;
+	}
+
+	var _dx    = empurrao_alvo_x - obj_player.x;
+	var _passo = (abs(_dx) <= empurrao_vel) ? _dx : (sign(_dx) * empurrao_vel);
+
+	// Respeita paredes (obj_col / obj_col_interior): se bater em algo, cancela o empurrao
+	var _bateu = false;
+	with (obj_player) {
+		if (!place_meeting(x + _passo, y, obj_col)) {
+			x += _passo;
+		} else {
+			_bateu = true;
+		}
+	}
+
+	if (_bateu || abs(empurrao_alvo_x - obj_player.x) < 0.05) {
+		empurrao_ativo = false;
+	}
+};
+
+// Alphas suavizados (transicao suave ao entrar/trocar de comodo)
+alpha_entrada    = 0;
+alpha_sala       = 0;
+alpha_escada     = 0;
+alpha_teto_acima = 1;
+fade_vel_in      = 0.25; // velocidade da sala nova aparecendo
+fade_vel_out     = 0.10; // velocidade da sala antiga sumindo (bem mais suave)
+
+// Colisoes manuais da Room:
+// - cols_externa: obj_col colocados na area da casa (desativados quando entrar na casa)
+// - cols_interna: obj_col_interior colocados manualmente dentro da casa (ativados quando entrar na casa)
+colisoes_prontas = false;
+cols_externa     = [];
+cols_interna     = [];
+
+set_col_grupo = function(_lista, _ativo, _spr) {
+	var _len = array_length(_lista);
+	for (var _i = 0; _i < _len; _i++) {
+		var _c = _lista[_i];
+		if (instance_exists(_c)) {
+			_c.sprite_index = _ativo ? _spr : -1;
+			_c.mask_index   = _ativo ? _spr : -1;
+		}
+	}
+};
+
+// Mapeia no 1o frame os obj_col (externos) e obj_col_interior (internos) colocados na area desta casa
+inicializar_colisoes = function() {
+	if (colisoes_prontas) return;
+	colisoes_prontas = true;
+
+	var _casa = id;
+
+	// Colisoes externas da parede da casa (nao pega a grade da varanda em y + 284)
+	with (obj_col) {
+		if (object_index == obj_col) {
+			if (x >= _casa.x - 4 && x <= _casa.x + 264 && y >= _casa.y && y <= _casa.y + 250) {
+				array_push(_casa.cols_externa, id);
+			}
+		}
+	}
+
+	// Colisoes internas colocadas manualmente com obj_col_interior dentro da casa
+	with (obj_col_interior) {
+		if (x >= _casa.x - 4 && x <= _casa.x + 268 && y >= _casa.y && y <= _casa.y + 270) {
+			array_push(_casa.cols_interna, id);
+		}
+	}
+
+	aplicar_colisoes(sala_atual != "fora");
+};
+
+aplicar_colisoes = function(_dentro) {
+	set_col_grupo(cols_externa, !_dentro, spr_col);
+	set_col_grupo(cols_interna,  _dentro, spr_col_interior);
+};
+
+// Atualiza em qual sala da casa o player esta (usa direcao de movimento para trocar antes de atravessar a borda)
+atualizar_sala_atual = function() {
+	if (empurrao_ativo) return;
+	if (!instance_exists(obj_player)) {
+		sala_atual = "fora";
+		return;
+	}
+
+	var _px = obj_player.x - x;
+	var _py = obj_player.y - y;
+	var _mx = obj_player.key_right - obj_player.key_left;
+	var _my = obj_player.key_down  - obj_player.key_up;
+
+	switch (sala_atual) {
+		case "fora":
+			if (_px >= zona_entrada.x1 && _px <= zona_entrada.x2 && _py >= zona_entrada.y1 && _py <= zona_entrada.y2) {
+				if (_my < 0 || _py <= zona_entrada.y2 - 4) {
+					sala_atual = "entrada";
+				}
+			}
+		break;
+
+		case "entrada":
+			// Saindo pela porta da frente (troca ja no batente antes dos pes passarem da borda)
+			if ((_my > 0 && _px >= 116 && _px <= 164 && _py > 240)
+				|| _py > zona_entrada.y2_sair || _px < zona_entrada.x1 - 8 || _px > zona_entrada.x2 + 8) {
+				sala_atual = "fora";
+			} else if (_px >= 13 && _px <= 54 && (_py < 170 || (_my < 0 && _py < 180))) {
+				sala_atual = "sala";
+			}
+		break;
+
+		case "sala":
+			// Descendo pra entrada (troca antes dos pes aparecerem abaixo da borda)
+			if (_px >= 13 && _px <= 54 && (_py > 184 || (_my > 0 && _py > 172))) {
+				sala_atual = "entrada";
+			// Indo pra direita pra escada (troca + empurrao curto na boca da porta)
+			} else if (_py >= 84 && _py <= 140 && (_px > 184 || (_mx > 0 && _px > 174))) {
+				sala_atual = "escada";
+				iniciar_empurrao(x + 184);
+			} else if (_px < 0 || _py < 25 || _py > 260) {
+				sala_atual = "fora";
+			}
+		break;
+
+		case "escada":
+			// Voltando pra esquerda pra sala (troca + empurrao curto na boca da porta)
+			if (_py >= 84 && _py <= 140 && (_px < 176 || (_mx < 0 && _px < 188))) {
+				sala_atual = "sala";
+				iniciar_empurrao(x + 178);
+			} else if (_px > 264 || _py < 25 || _py > 235) {
+				sala_atual = "fora";
+			}
+		break;
+	}
+};
+
+// Cria uma camada filha (obj_camada_interior) na depth desejada
+criar_camada = function(_depth) {
+	return instance_create_depth(x, y, _depth, obj_camada_interior, {
+		dono: id,
+		spr: sprite_index
+	});
+};
+
+// Usa Y-sort na linha da varanda:
+// - Quem tiver y > (y + y_frente) (na frente da varanda) fica NA FRENTE desta camada
+// - Quem tiver y < (y + y_frente) (na varanda / dentro / atras da casa) fica ATRAS desta camada
+camada_acima = criar_camada(-(y + y_frente));
+
+// Desenha um frame da casa:
+// - draw_interior(index, alpha)          -> desenha abaixo do player (depth da casa)
+// - draw_interior(index, alpha, true)    -> desenha acima do player (obj_camada_interior)
+// - draw_interior(index, alpha, camada)  -> desenha em uma camada especifica criada com criar_camada(depth)
+draw_interior = function(_index, _alpha = 1, _camada = noone) {
+	if (is_bool(_camada)) {
+		if (_camada) {
+			if (instance_exists(camada_acima)) camada_acima.add_desenho(_index, _alpha);
+			exit;
+		}
+	} else if (_camada != noone && instance_exists(_camada)) {
+		_camada.add_desenho(_index, _alpha);
+		exit;
+	}
+
+	draw_sprite_ext(sprite_index, _index, x, y, 1, 1, 0, c_white, _alpha);
+};
