@@ -19,6 +19,9 @@ if (!_dentro_casa && _andar_atual != 1) {
 }
 if (_dentro_casa != dentro_antes || _andar_atual != andar_antes) {
 	aplicar_colisoes(_dentro_casa, _andar_atual);
+	if (_dentro_casa != dentro_antes && instance_exists(obj_cam)) {
+		obj_cam.zoom_target = _dentro_casa ? zoom_interior : 1.0;
+	}
 	dentro_antes = _dentro_casa;
 	andar_antes  = _andar_atual;
 }
@@ -47,6 +50,29 @@ if (!variable_global_exists("pausa") || !global.pausa) {
 	if (abs(alpha_escada     - _alvo_escada)   < 0.005) alpha_escada     = _alvo_escada;
 	if (abs(alpha_escada_2   - _alvo_escada_2) < 0.005) alpha_escada_2   = _alvo_escada_2;
 	if (abs(alpha_teto_acima - _alvo_teto)     < 0.005) alpha_teto_acima = _alvo_teto;
+
+	// Atualiza fade e recorte suave do filtro atmosferico
+	var _alvo_filtro = _dentro_casa ? 1 : 0;
+	filtro_alpha = lerp(filtro_alpha, _alvo_filtro, filtro_fade_vel);
+	if (abs(filtro_alpha - _alvo_filtro) < 0.005) filtro_alpha = _alvo_filtro;
+
+	if (_dentro_casa && variable_struct_exists(retangulos_salas, sala_atual)) {
+		var _alvo_ret = variable_struct_get(retangulos_salas, sala_atual);
+		if (!filtro_init || filtro_alpha < 0.05) {
+			filtro_ret.x1 = _alvo_ret.x1;
+			filtro_ret.y1 = _alvo_ret.y1;
+			filtro_ret.x2 = _alvo_ret.x2;
+			filtro_ret.y2 = _alvo_ret.y2;
+			filtro_init   = true;
+		} else {
+			filtro_ret.x1 = lerp(filtro_ret.x1, _alvo_ret.x1, 0.22);
+			filtro_ret.y1 = lerp(filtro_ret.y1, _alvo_ret.y1, 0.22);
+			filtro_ret.x2 = lerp(filtro_ret.x2, _alvo_ret.x2, 0.22);
+			filtro_ret.y2 = lerp(filtro_ret.y2, _alvo_ret.y2, 0.22);
+		}
+	} else if (filtro_alpha == 0) {
+		filtro_init = false;
+	}
 }
 
 // 1) Base externa (telhado nos comodos fechados + varanda/fachada)

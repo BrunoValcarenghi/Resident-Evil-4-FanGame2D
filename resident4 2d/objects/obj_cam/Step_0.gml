@@ -13,7 +13,15 @@ if (instance_exists(flw))
 x += (xt - x)/25
 y += (yt - y)/25
 
-//camera_set_view_pos(view_camera[0], x-(camw/2), y-(camh/2))
+// Zoom suave da camera (aproxima ao entrar em interiores e volta pra 1.0 ao sair)
+zoom = lerp(zoom, zoom_target, zoom_vel);
+if (abs(zoom - zoom_target) < 0.001) {
+	zoom = zoom_target;
+}
+
+camw = base_w / zoom;
+camh = base_h / zoom;
+camera_set_view_size(view_camera[0], camw, camh);
 
 var _shake_x = 0;
 var _shake_y = 0;

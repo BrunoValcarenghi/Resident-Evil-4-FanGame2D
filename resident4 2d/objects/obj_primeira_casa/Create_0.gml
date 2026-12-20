@@ -11,11 +11,12 @@ zona_entrada = { x1: 13, y1: 145, x2: 172, y2: 236, y2_sair: 256 };
 sala_atual    = "fora";
 dentro_antes  = undefined;
 andar_antes   = -1;
+zoom_interior = 1.35; // zoom da camera quando o Leon estiver dentro da casa (1.0 = normal)
 
 // Empurrao suave nas portas laterais (impede o Leon de ficar parado no meio da parede dupla)
 empurrao_ativo  = false;
 empurrao_alvo_x = 0;
-empurrao_vel    = .5;
+empurrao_vel    = 1.5;
 empurrao_timer  = 0;
 
 iniciar_empurrao = function(_alvo_x) {
@@ -64,6 +65,63 @@ alpha_escada_2   = 0;
 alpha_teto_acima = 1;
 fade_vel_in      = 0.25; // velocidade da sala nova aparecendo
 fade_vel_out     = 0.10; // velocidade da sala antiga sumindo (bem mais suave)
+
+// Filtro atmosferico dentro da casa (ajuste facil aqui!)
+filtro_cor          = #49343D;
+filtro_alpha_dentro = 0.15; // opacidade dentro do comodo atual
+filtro_alpha_fora   = 0.65; // opacidade em tudo fora do comodo atual
+filtro_fade_vel     = 0.12; // velocidade do fade do filtro ao entrar/sair da casa
+
+filtro_alpha = 0; // fator 0..1 do filtro (0 = fora da casa, 1 = dentro)
+filtro_ret   = { x1: 5, y1: 145, x2: 180, y2: 256 }; // retangulo atual do comodo (suavizado)
+filtro_init  = false;
+
+// Limites exatos em pixels de cada comodo para o recorte do filtro
+retangulos_salas = {
+	entrada:  { x1: 5,   y1: 145, x2: 180, y2: 256 },
+	sala:     { x1: 5,   y1: 33,  x2: 180, y2: 192 },
+	escada:   { x1: 181, y1: 33,  x2: 260, y2: 224 },
+	escada_2: { x1: 181, y1: 33,  x2: 260, y2: 224 }
+};
+
+draw_filtro_interior = function() {
+	if (filtro_alpha <= 0.005) return;
+
+	var _cam = view_camera[0];
+	var _vx1 = camera_get_view_x(_cam) - 32;
+	var _vy1 = camera_get_view_y(_cam) - 32;
+	var _vx2 = _vx1 + camera_get_view_width(_cam) + 64;
+	var _vy2 = _vy1 + camera_get_view_height(_cam) + 64;
+
+	var _rx1 = x + filtro_ret.x1;
+	var _ry1 = y + filtro_ret.y1;
+	var _rx2 = x + filtro_ret.x2;
+	var _ry2 = y + filtro_ret.y2;
+
+	var _prev_col   = draw_get_color();
+	var _prev_alpha = draw_get_alpha();
+	draw_set_color(filtro_cor);
+
+	// 1) Tudo FORA do comodo atual (4 faixas sem sobreposicao)
+	var _a_fora = filtro_alpha_fora * filtro_alpha;
+	if (_a_fora > 0.002) {
+		draw_set_alpha(_a_fora);
+		if (_ry1 > _vy1) draw_rectangle(_vx1, _vy1, _vx2, _ry1 - 1, false); // cima
+		if (_ry2 < _vy2) draw_rectangle(_vx1, _ry2 + 1, _vx2, _vy2, false); // baixo
+		if (_rx1 > _vx1) draw_rectangle(_vx1, _ry1, _rx1 - 1, _ry2, false); // esquerda
+		if (_rx2 < _vx2) draw_rectangle(_rx2 + 1, _ry1, _vx2, _ry2, false); // direita
+	}
+
+	// 2) Dentro do comodo atual
+	var _a_dentro = filtro_alpha_dentro * filtro_alpha;
+	if (_a_dentro > 0.002) {
+		draw_set_alpha(_a_dentro);
+		draw_rectangle(_rx1, _ry1, _rx2, _ry2, false);
+	}
+
+	draw_set_color(_prev_col);
+	draw_set_alpha(_prev_alpha);
+};
 
 // Sombra exata (#49343D com alpha 198/255) em TODA a silhueta da camada de baixo (sem recorte/borda)
 cor_sombra_escada   = #49343D;
@@ -229,6 +287,14 @@ criar_camada = function(_depth) {
 // - Quem tiver y > (y + y_frente) (na frente da varanda) fica NA FRENTE desta camada
 // - Quem tiver y < (y + y_frente) (na varanda / dentro / atras da casa) fica ATRAS desta camada
 camada_acima = criar_camada(-(y + y_frente));
+
+// Camada dedicada para o filtro atmosferico (acima de player/inimigos/paredes, abaixo do HUD/cursor)
+var _max_depth_filtro = -max(10000, room_height + 1000);
+if (variable_global_exists("max_depth")) {
+	_max_depth_filtro = min(global.max_depth, _max_depth_filtro);
+}
+camada_filtro = criar_camada(_max_depth_filtro + 150);
+camada_filtro.desenhar_extra = method(id, draw_filtro_interior);
 
 // Desenha um frame da casa:
 // - draw_interior(index, alpha)                  -> desenha abaixo do player (depth da casa)

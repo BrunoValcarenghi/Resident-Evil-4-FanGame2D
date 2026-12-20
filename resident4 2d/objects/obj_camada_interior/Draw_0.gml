@@ -20,3 +20,8 @@ if (spr != noone) {
 
 // Limpa a fila para o proximo frame
 array_resize(fila, 0);
+
+// Callback opcional (ex: filtro atmosferico acima do player e paredes)
+if (variable_instance_exists(id, "desenhar_extra") && is_method(desenhar_extra)) {
+	desenhar_extra();
+}
