@@ -4,7 +4,21 @@ alpha = 1
 
 var _item_color = #7a6d79
 
-if item = 0 exit
+if item = -1 exit
+
+if is_real(item){
+
+	var _temp = variable_clone(global.itens[item])
+	
+	if _temp.type = "ammo" and qnt != 0{
+	
+		_temp.ammo = qnt
+	
+	}
+	
+	item = _temp
+
+}
 
 switch item.type{
 

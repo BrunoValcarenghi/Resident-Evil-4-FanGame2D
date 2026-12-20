@@ -8,13 +8,19 @@ if (instance_exists(camada_acima)) {
 	array_resize(camada_acima.fila, 0);
 }
 
-// Atualiza empurrao da porta lateral, sala atual e alterna obj_col <-> obj_col_interior
+// Atualiza empurrao da porta lateral, sala atual e alterna obj_col <-> obj_col_interior (por andar)
 atualizar_empurrao();
 atualizar_sala_atual();
 var _dentro_casa = (sala_atual != "fora");
-if (_dentro_casa != dentro_antes) {
-	aplicar_colisoes(_dentro_casa);
+var _andar_atual = variable_global_exists("andar") ? global.andar : 1;
+if (!_dentro_casa && _andar_atual != 1) {
+	global.andar = 1;
+	_andar_atual = 1;
+}
+if (_dentro_casa != dentro_antes || _andar_atual != andar_antes) {
+	aplicar_colisoes(_dentro_casa, _andar_atual);
 	dentro_antes = _dentro_casa;
+	andar_antes  = _andar_atual;
 }
 
 var _player_atras = !_dentro_casa
@@ -24,31 +30,34 @@ var _player_atras = !_dentro_casa
 
 // Atualiza transicao suave dos alphas (sala nova entra mais rapido, sala antiga some bem suave)
 if (!variable_global_exists("pausa") || !global.pausa) {
-	var _alvo_entrada = (sala_atual == "entrada") ? 1 : 0;
-	var _alvo_sala    = (sala_atual == "sala")    ? 1 : 0;
-	var _alvo_escada  = (sala_atual == "escada")  ? 1 : 0;
-	var _alvo_teto    = _dentro_casa ? 0 : (_player_atras ? 0.6 : 1);
+	var _alvo_entrada  = (sala_atual == "entrada")  ? 1 : 0;
+	var _alvo_sala     = (sala_atual == "sala")     ? 1 : 0;
+	var _alvo_escada   = (sala_atual == "escada")   ? 1 : 0;
+	var _alvo_escada_2 = (sala_atual == "escada_2") ? 1 : 0;
+	var _alvo_teto     = _dentro_casa ? 0 : (_player_atras ? 0.6 : 1);
 
-	alpha_entrada    = lerp(alpha_entrada,    _alvo_entrada, (_alvo_entrada > alpha_entrada) ? fade_vel_in : fade_vel_out);
-	alpha_sala       = lerp(alpha_sala,       _alvo_sala,    (_alvo_sala    > alpha_sala)    ? fade_vel_in : fade_vel_out);
-	alpha_escada     = lerp(alpha_escada,     _alvo_escada,  (_alvo_escada  > alpha_escada)  ? fade_vel_in : fade_vel_out);
-	alpha_teto_acima = lerp(alpha_teto_acima, _alvo_teto,    (_alvo_teto    < alpha_teto_acima) ? fade_vel_in : fade_vel_out);
+	alpha_entrada    = lerp(alpha_entrada,    _alvo_entrada,  (_alvo_entrada  > alpha_entrada)    ? fade_vel_in : fade_vel_out);
+	alpha_sala       = lerp(alpha_sala,       _alvo_sala,     (_alvo_sala     > alpha_sala)       ? fade_vel_in : fade_vel_out);
+	alpha_escada     = lerp(alpha_escada,     _alvo_escada,   (_alvo_escada   > alpha_escada)     ? fade_vel_in : fade_vel_out);
+	alpha_escada_2   = lerp(alpha_escada_2,   _alvo_escada_2, (_alvo_escada_2 > alpha_escada_2)   ? fade_vel_in : fade_vel_out);
+	alpha_teto_acima = lerp(alpha_teto_acima, _alvo_teto,     (_alvo_teto     < alpha_teto_acima) ? fade_vel_in : fade_vel_out);
 
-	if (abs(alpha_entrada    - _alvo_entrada) < 0.005) alpha_entrada    = _alvo_entrada;
-	if (abs(alpha_sala       - _alvo_sala)    < 0.005) alpha_sala       = _alvo_sala;
-	if (abs(alpha_escada     - _alvo_escada)  < 0.005) alpha_escada     = _alvo_escada;
-	if (abs(alpha_teto_acima - _alvo_teto)    < 0.005) alpha_teto_acima = _alvo_teto;
+	if (abs(alpha_entrada    - _alvo_entrada)  < 0.005) alpha_entrada    = _alvo_entrada;
+	if (abs(alpha_sala       - _alvo_sala)     < 0.005) alpha_sala       = _alvo_sala;
+	if (abs(alpha_escada     - _alvo_escada)   < 0.005) alpha_escada     = _alvo_escada;
+	if (abs(alpha_escada_2   - _alvo_escada_2) < 0.005) alpha_escada_2   = _alvo_escada_2;
+	if (abs(alpha_teto_acima - _alvo_teto)     < 0.005) alpha_teto_acima = _alvo_teto;
 }
 
 // 1) Base externa (telhado nos comodos fechados + varanda/fachada)
-if (_player_atras || _dentro_casa || alpha_entrada > 0 || alpha_sala > 0 || alpha_escada > 0) {
+if (_player_atras || _dentro_casa || alpha_entrada > 0 || alpha_sala > 0 || alpha_escada > 0 || alpha_escada_2 > 0) {
 	draw_interior(3, 1);
 }
 draw_interior(2, 1);
 
 // 2) Interiores:
-// - Camada de baixo (chao + paredes internas: 5, 8, 12) SEMPRE abaixo do player
-// - Camada de cima (moldura + batentes: 6, 9, 11) SEMPRE acima do player (via camada_acima)
+// - Camada de baixo (chao + paredes internas: 5, 8, 12, 15) SEMPRE abaixo do player
+// - Camada de cima (moldura + batentes: 6, 9, 11, 14) SEMPRE acima do player (via camada_acima)
 if (alpha_entrada > 0 && sala_atual != "entrada") {
 	draw_interior(5, alpha_entrada);
 	draw_interior(6, alpha_entrada, true);
@@ -61,6 +70,10 @@ if (alpha_escada > 0 && sala_atual != "escada") {
 	draw_interior(12, alpha_escada);
 	draw_interior(11, alpha_escada, true);
 }
+if (alpha_escada_2 > 0 && sala_atual != "escada_2") {
+	draw_interior(15, alpha_escada_2);
+	draw_interior(14, alpha_escada_2, true);
+}
 
 // Sala ativa sempre por cima durante a transicao entre comodos
 if (sala_atual == "entrada" && alpha_entrada > 0) {
@@ -72,6 +85,9 @@ if (sala_atual == "entrada" && alpha_entrada > 0) {
 } else if (sala_atual == "escada" && alpha_escada > 0) {
 	draw_interior(12, alpha_escada);
 	draw_interior(11, alpha_escada, true);
+} else if (sala_atual == "escada_2" && alpha_escada_2 > 0) {
+	draw_interior(15, alpha_escada_2);
+	draw_interior(14, alpha_escada_2, true);
 }
 
 // 3) Telhado/grade da varanda com Y-sort (some suavemente ao entrar na casa)

@@ -7,9 +7,10 @@ y_frente = 286;
 // Zonas internas da casa (coordenadas relativas ao x, y da sprite 264x317)
 zona_entrada = { x1: 13, y1: 145, x2: 172, y2: 236, y2_sair: 256 };
 
-// Estado atual do player na casa: "fora", "entrada", "sala", "escada"
+// Estado atual do player na casa: "fora", "entrada", "sala", "escada", "escada_2"
 sala_atual    = "fora";
 dentro_antes  = undefined;
+andar_antes   = -1;
 
 // Empurrao suave nas portas laterais (impede o Leon de ficar parado no meio da parede dupla)
 empurrao_ativo  = false;
@@ -59,6 +60,7 @@ atualizar_empurrao = function() {
 alpha_entrada    = 0;
 alpha_sala       = 0;
 alpha_escada     = 0;
+alpha_escada_2   = 0;
 alpha_teto_acima = 1;
 fade_vel_in      = 0.25; // velocidade da sala nova aparecendo
 fade_vel_out     = 0.10; // velocidade da sala antiga sumindo (bem mais suave)
@@ -104,12 +106,23 @@ inicializar_colisoes = function() {
 		}
 	}
 
-	aplicar_colisoes(sala_atual != "fora");
+	aplicar_colisoes(sala_atual != "fora", global.andar);
 };
 
-aplicar_colisoes = function(_dentro) {
+// Liga/desliga colisoes externas e filtra colisoes internas pelo andar atual (obj_col_interior.andar)
+aplicar_colisoes = function(_dentro, _andar = 1) {
 	set_col_grupo(cols_externa, !_dentro, spr_col);
-	set_col_grupo(cols_interna,  _dentro, spr_col_interior);
+
+	var _len = array_length(cols_interna);
+	for (var _i = 0; _i < _len; _i++) {
+		var _c = cols_interna[_i];
+		if (instance_exists(_c)) {
+			var _col_andar = variable_instance_exists(_c, "andar") ? _c.andar : 1;
+			var _ativo = _dentro && (_col_andar == _andar);
+			_c.sprite_index = _ativo ? spr_col_interior : -1;
+			_c.mask_index   = _ativo ? spr_col_interior : -1;
+		}
+	}
 };
 
 // Atualiza em qual sala da casa o player esta (usa direcao de movimento para trocar antes de atravessar a borda)
@@ -158,12 +171,24 @@ atualizar_sala_atual = function() {
 		break;
 
 		case "escada":
+			// Subindo pro 2o andar pela escada (descendo os degraus na direita x = 220..254)
+			if (_px >= 220 && _px <= 254 && (_py > 176 || (_my > 0 && _py > 168))) {
+				sala_atual   = "escada_2";
+				global.andar = 2;
 			// Voltando pra esquerda pra sala (troca + empurrao curto na boca da porta)
-			if (_py >= 84 && _py <= 140 && (_px < 176 || (_mx < 0 && _px < 188))) {
+			} else if (_py >= 84 && _py <= 140 && (_px < 176 || (_mx < 0 && _px < 188))) {
 				sala_atual = "sala";
 				iniciar_empurrao(x + 178);
 			} else if (_px > 264 || _py < 25 || _py > 235) {
 				sala_atual = "fora";
+			}
+		break;
+
+		case "escada_2":
+			// Descendo pro 1o andar pela escada (subindo os degraus na direita x = 220..254)
+			if (_px >= 220 && _px <= 254 && (_py < 128 || (_my < 0 && _py < 136))) {
+				sala_atual   = "escada";
+				global.andar = 1;
 			}
 		break;
 	}

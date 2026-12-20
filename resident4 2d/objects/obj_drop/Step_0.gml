@@ -1,5 +1,10 @@
 depth = -y + 12
 
+// So interage se o drop estiver no mesmo andar que o player
+if (variable_global_exists("andar") && andar != global.andar) {
+	exit;
+}
+
 if (global.pausa || (variable_global_exists("pickup_ativo") && global.pickup_ativo)) {
 	exit;
 }
@@ -16,7 +21,7 @@ if (instance_exists(obj_player)
 && obj_player.state != player_state.death
 && distance_to_object(obj_player) < 10) {
 
-	if (item != 0) {
+	if (item != -1) {
 		iniciar_pickup_drop(id, item);
 	}
 	

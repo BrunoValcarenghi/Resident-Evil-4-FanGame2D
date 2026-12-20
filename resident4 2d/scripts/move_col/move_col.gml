@@ -27,7 +27,28 @@ if (_mx != 0 && _my != 0) {
 
 #region //collision
 
+// Escorrega suavemente apenas em quinas/batentes (ate _corner_margin px), sem deslizar em paredes retas
+var _corner_margin = 15;
+
 if (hsp != 0 && place_meeting(x + hsp, y, obj_col)) {
+	if (_my == 0) {
+		var _nudge_y = 0;
+		for (var _i = 1; _i <= _corner_margin; _i++) {
+			var _livre_cima  = !place_meeting(x + hsp, y - _i, obj_col) && !place_meeting(x, y - _i, obj_col);
+			var _livre_baixo = !place_meeting(x + hsp, y + _i, obj_col) && !place_meeting(x, y + _i, obj_col);
+			if (_livre_cima != _livre_baixo) {
+				_nudge_y = _livre_cima ? -1 : 1;
+				break;
+			}
+		}
+		if (_nudge_y != 0) {
+			var _passo_n = min(abs(hsp), 1);
+			if (!place_meeting(x, y + _nudge_y * _passo_n, obj_col)) {
+				y += _nudge_y * _passo_n;
+			}
+		}
+	}
+
 	var _sx = sign(hsp);
 	var _passos_x = ceil(abs(hsp));
 	repeat (_passos_x) {
@@ -43,6 +64,24 @@ if (hsp != 0 && place_meeting(x + hsp, y, obj_col)) {
 x += hsp;
 
 if (vsp != 0 && place_meeting(x, y + vsp, obj_col)) {
+	if (_mx == 0) {
+		var _nudge_x = 0;
+		for (var _i = 1; _i <= _corner_margin; _i++) {
+			var _livre_esq = !place_meeting(x - _i, y + vsp, obj_col) && !place_meeting(x - _i, y, obj_col);
+			var _livre_dir = !place_meeting(x + _i, y + vsp, obj_col) && !place_meeting(x + _i, y, obj_col);
+			if (_livre_esq != _livre_dir) {
+				_nudge_x = _livre_esq ? -1 : 1;
+				break;
+			}
+		}
+		if (_nudge_x != 0) {
+			var _passo_n = min(abs(vsp), 1);
+			if (!place_meeting(x + _nudge_x * _passo_n, y, obj_col)) {
+				x += _nudge_x * _passo_n;
+			}
+		}
+	}
+
 	var _sy = sign(vsp);
 	var _passos_y = ceil(abs(vsp));
 	repeat (_passos_y) {
