@@ -41,6 +41,9 @@ global.ptas = 0;
 global.equiped = 0;
 global.equiped_slot = [0, 0];
 
+// Profundidade maxima negativa dinamica (garante HUD/cursor/transicoes sempre acima de qualquer depth = -y)
+global.max_depth = -max(10000, room_height + 1000);
+
 // Estado da tela de coleta de drops / pausa
 global.pausa             = false;
 global.pickup_ativo      = false;

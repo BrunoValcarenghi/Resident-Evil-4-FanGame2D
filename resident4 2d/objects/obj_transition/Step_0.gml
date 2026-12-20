@@ -1,6 +1,10 @@
 if ativo{
 
 	ativo = false
+	if (layer_exists("transition")) {
+		var _td = variable_global_exists("max_depth") ? (global.max_depth - 5) : -10005;
+		layer_depth("transition", _td);
+	}
 	saida = layer_sequence_create(
 		"transition", 
 		camera_get_view_x(view_camera[0]),

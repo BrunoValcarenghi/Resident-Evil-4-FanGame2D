@@ -167,6 +167,7 @@ tocar_voz = function(_lista, _vol = 0.9, _interromper = false, _max_dist = 100, 
 facing = 0;
 
 // Estado e patrulha iniciais
+depth = -y;
 state = enemy_state.idle;
 dir1  = x;
 dir2  = y;
@@ -396,9 +397,10 @@ acertou_cabeca = function(_proj, _permitir_inicio_queda = false) {
 
 // Dispara particulas de sangue (ef_blood / ef_blood_head) reaproveitando um unico particle system (sem leak)
 spawn_sangue = function(_asset, _px, _py) {
+	var _pd = variable_global_exists("max_depth") ? (global.max_depth + 100) : -9900;
 	if (!variable_global_exists("ps_blood_fx") || !part_system_exists(global.ps_blood_fx)) {
 		global.ps_blood_fx = part_system_create();
-		part_system_depth(global.ps_blood_fx, -9000);
+		part_system_depth(global.ps_blood_fx, _pd);
 	}
 	part_particles_burst(global.ps_blood_fx, _px, _py, _asset);
 };

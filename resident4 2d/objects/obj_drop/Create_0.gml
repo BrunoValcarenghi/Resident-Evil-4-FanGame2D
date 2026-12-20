@@ -1,3 +1,4 @@
+depth = -y + 12
 alpha_timer = 1
 alpha = 1
 

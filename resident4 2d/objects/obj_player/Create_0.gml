@@ -1,5 +1,6 @@
 global.pausa = false;
 trava = false;
+depth = -y;
 
 //attributes
 //atributos

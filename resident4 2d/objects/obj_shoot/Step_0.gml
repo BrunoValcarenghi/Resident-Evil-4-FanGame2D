@@ -1,3 +1,5 @@
+depth = -y - 10
+
 if (global.pausa) {
 	if (!variable_instance_exists(id, "pausa_salva") || !pausa_salva) {
 		pausa_speed = speed;

@@ -1,4 +1,4 @@
-depth = -y
+depth = -y + 12
 
 if (global.pausa || (variable_global_exists("pickup_ativo") && global.pickup_ativo)) {
 	exit;

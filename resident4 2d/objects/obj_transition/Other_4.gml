@@ -10,7 +10,10 @@ if global.transition_entrada = -1 and entrada != -1{
 
 if global.transition_entrada != -1{
 	
-	layer_depth("transition", -10001);
+	if (layer_exists("transition")) {
+		var _td = variable_global_exists("max_depth") ? (global.max_depth - 5) : -10005;
+		layer_depth("transition", _td);
+	}
 	
 	entrada = layer_sequence_create(
 		"transition", 

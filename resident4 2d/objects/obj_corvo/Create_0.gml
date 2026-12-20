@@ -1,3 +1,5 @@
+depth = -y
+
 var _municao_pistol_10 = variable_clone(get_item("Handgun Ammo"))
 _municao_pistol_10.ammo = 10
 
