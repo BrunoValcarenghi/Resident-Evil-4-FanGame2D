@@ -55,10 +55,11 @@ enum player_state {
 	death,       // 8
 	danger_idle, // 9
 	danger_walk, // 10
-	danger_run   // 11
+	danger_run,  // 11
+	knife_aim    // 12
 }
 
-// Configuracao da facada (precisa estar mirando; dano RE4 classico = 1.0 firepower = 150 HP)
+// Configuracao da facada (precisa estar mirando com a faca; dano RE4 classico = 1.0 firepower = 150 HP)
 knife_damage     = 150;
 knife_range      = 34;  // Alcance leve na frente do Leon
 knife_half_angle = 58;  // Arco horizontal amplo (~116 graus) para acertar varios inimigos
@@ -68,12 +69,14 @@ knife_anim_speed = 1.6;
 knife_hit_list   = [];
 knife_dir        = 0;
 knife_stagger	 = .5;
+knife_guardando  = false; // true quando solta a mira da faca e executa os 2 ultimos frames (transicao pra arma)
 
 // Configuracao do chute giratorio (RE4 Roundhouse Kick - 300 dmg = 2.0 firepower)
 kick_damage      = 300;
-kick_aoe_range   = 35;  // Derruba o alvo e outros inimigos bem proximos!
-kick_knockback   = 7.5; // Forca do empurrao pra tras (~37px de deslocamento total)
-kick_hit_frame   = 10;  // Frame exato em que a perna estende no sprite (21 frames)
+kick_aoe_range   = 24;   // Apenas o alvo e inimigos BEM proximos levam o chute (knockdown)
+kick_hit_range   = 52;   // Inimigos perto (mas nao tao perto) so levam animacao de hit (sem chute/queda)
+kick_knockback   = 18.0; // Empurrao bem longo (~90px se nao bater em parede nem em outro Ganado)
+kick_hit_frame   = 10;   // Frame exato em que a perna estende no sprite (21 frames)
 kick_anim_speed  = 1.6;
 kick_hit_done    = false;
 kick_target      = noone;
@@ -133,23 +136,38 @@ estado_chute = function() {
 		if (!place_meeting(x, y + _step_y, obj_col)) y += _step_y;
 	}
 
-	// Frame de impacto: acerta o alvo e derruba inimigos em area (AoE)
+	// Frame de impacto:
+	// - Alvo principal + inimigos BEM proximos (<= kick_aoe_range): levam chute completo (knockdown + empurrao longo)
+	// - Inimigos perto, mas nao tao perto (<= kick_hit_range): so levam animacao de hit + recuo leve (sem chute)
 	if (!kick_hit_done && image_index >= kick_hit_frame) {
 		kick_hit_done = true;
 		var _px = x;
 		var _py = y;
 		var _dmg = kick_damage;
 		var _aoe = kick_aoe_range;
+		var _hit_r = kick_hit_range;
 		var _kb  = kick_knockback;
 		var _alvo = kick_target;
+		var _alvo_x = instance_exists(_alvo) ? _alvo.x : _px;
+		var _alvo_y = instance_exists(_alvo) ? _alvo.y : _py;
 		var _acertou = false;
 
 		with (obj_enemy) {
 			if (state != enemy_state.dead) {
-				var _d = point_distance(x, y, _px, _py);
-				if (id == _alvo || _d <= _aoe) {
-					take_damage(_dmg, _px, _py, 0, true, false, x, y, false, _kb); // knockdown + knockback forte do chute!
+				var _d_player = point_distance(x, y, _px, _py);
+				var _d_alvo   = point_distance(x, y, _alvo_x, _alvo_y);
+				if (id == _alvo || _d_player <= _aoe || _d_alvo <= 20) {
+					take_damage(_dmg, _px, _py, 0, true, false, x, y, false, _kb); // chute direto + knockback bem longo
 					_acertou = true;
+				} else if (_d_player <= _hit_r && state != enemy_state.fall && state != enemy_state.get_up) {
+					// Perto mas fora do chute direto: so animacao de hit e leve recuo, sem cair
+					var _kb_dir = point_direction(_px, _py, x, y);
+					kb_x = lengthdir_x(2.8, _kb_dir);
+					kb_y = lengthdir_y(2.8, _kb_dir);
+					update_facing(point_direction(x, y, _px, _py));
+					hit_flash = 6;
+					aggro_timer = 240;
+					set_state(enemy_state.hit, "hit");
 				}
 			}
 		}
@@ -234,6 +252,54 @@ estado_reload = function() {
 	}
 };
 
+// Executa o estado de mira com a faca (trava no frame 3 = index 2; solta -> executa os 2 ultimos frames)
+estado_knife_aim = function() {
+	if (!knife_guardando) {
+		// Soltou a mira da faca: toca os 2 ultimos frames pra voltar pra arma
+		if (!key_knife_aim) {
+			knife_guardando = true;
+			image_index = max(0, image_number - 2);
+			image_speed = 1;
+			exit;
+		}
+
+		// Segura no frame 3 (image_index == 2) enquanto mira com a faca
+		if (image_index >= 2) {
+			image_index = 2;
+			image_speed = 0;
+		} else {
+			image_speed = 1;
+		}
+
+		// Facada (Espaco ou clique esquerdo enquanto mira com a faca)
+		if (key_melee || mouse_check_button_pressed(mb_left)) {
+			state = player_state.knife;
+			image_index = 3; // ja pula direto pro golpe sem re-sacar a faca
+			image_speed = knife_anim_speed;
+			knife_hit_list = [];
+			knife_dir = point_direction(x, y, mouse_x, mouse_y);
+			dir_angulo(knife_dir);
+			audio_escolher([sfx_knife_slash_1, sfx_knife_slash_2], 0.85, 0.94, 1.06);
+		}
+	} else {
+		// Executa os 2 ultimos frames para transicionar de volta da faca para a arma
+		image_speed = 1;
+		var _step_inc = image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps));
+		if (image_index + _step_inc >= image_number) {
+			knife_guardando = false;
+			image_speed = 1;
+			image_index = 0;
+			if (key_knife_aim) {
+				state = player_state.knife_aim;
+			} else if (key_aim) {
+				state = player_state.aim;
+			} else {
+				state = (global.hp <= 400) ? player_state.danger_idle : player_state.idle;
+			}
+		}
+	}
+};
+
 controle_status = function(){
 	
 	// Chute giratorio (E perto de inimigo em stagger)
@@ -252,25 +318,21 @@ controle_status = function(){
 	
 	var _em_perigo = (global.hp <= 400); // Estado critico RE4 classico (abaixo de ~1.66 barras)
 	
-	// Aim, run/danger_run, walk/danger_walk e idle/danger_idle
-	if (key_aim) {
+	// Mira da faca (Shift - estilo RE4 classico), aim da arma, run/walk/idle
+	if (key_knife_aim) {
+		if (state != player_state.knife_aim) {
+			state = player_state.knife_aim;
+			knife_guardando = false;
+			image_index = 0;
+			image_speed = 1;
+		}
+	} else if (key_aim) {
 		state = player_state.aim;
 	} else if (hsp != 0 || vsp != 0) {
 		if (key_sprint) state = _em_perigo ? player_state.danger_run : player_state.run;
 		else state = _em_perigo ? player_state.danger_walk : player_state.walk;
 	} else {
 		state = _em_perigo ? player_state.danger_idle : player_state.idle;
-	}
-	
-	// Facada (precisa estar mirando, igual no RE4 classico)
-	if (state == player_state.aim && key_melee) {
-		state = player_state.knife;
-		image_index = 0;
-		image_speed = knife_anim_speed;
-		knife_hit_list = [];
-		knife_dir = point_direction(x, y, mouse_x, mouse_y);
-		dir_angulo(knife_dir);
-		audio_escolher([sfx_knife_slash_1, sfx_knife_slash_2], 0.85, 0.94, 1.06);
 	}
 
 }
@@ -505,6 +567,25 @@ sprites = [
 			spr_player_shotgun_danger_walk_s, 
 			spr_player_shotgun_danger_walk_st, 
 			spr_player_shotgun_danger_walk_t
+		],
+	],
+	// 12 - knife_aim (usa os mesmos sprites da faca, travando no frame 3 e soltando nos 2 ultimos frames)
+	[
+		//pistol
+		[
+			spr_player_pistol_knife_d, 
+			spr_player_pistol_knife_sd, 
+			spr_player_pistol_knife_s, 
+			spr_player_pistol_knife_st, 
+			spr_player_pistol_knife_t
+		],
+		//shotgun
+		[
+			spr_player_shotgun_knife_d, 
+			spr_player_shotgun_knife_sd, 
+			spr_player_shotgun_knife_s, 
+			spr_player_shotgun_knife_st, 
+			spr_player_shotgun_knife_t
 		],
 	],
 	

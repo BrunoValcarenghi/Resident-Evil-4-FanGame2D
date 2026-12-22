@@ -1,7 +1,7 @@
 function player_sprite(){
 	
 	// Estados de acao travada (kick, hit, death, reload) mantem a direcao fixa durante a animacao
-	if (state == player_state.aim) {
+	if (state == player_state.aim || (state == player_state.knife_aim && !knife_guardando)) {
 		dir_mouse()
 	} else if (state == player_state.knife) {
 		if (image_index <= 3) dir_mouse()

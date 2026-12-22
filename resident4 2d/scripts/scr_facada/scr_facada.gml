@@ -51,12 +51,23 @@ function facada(){
 		}
 	}
 
-	// Fim da animacao (protegido contra wrap quando image_speed > 1)
+	// Fim do golpe (antes dos 2 ultimos frames de guardar a faca!)
 	var _step_inc = image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps));
-	if (image_index + _step_inc >= image_number) {
-		image_speed = 1;
-		image_index = 0;
+	var _fim_golpe = max(1, image_number - 2);
+	if (image_index + _step_inc >= _fim_golpe) {
 		knife_hit_list = [];
-		state = key_aim ? player_state.aim : player_state.idle;
+		if (key_knife_aim) {
+			// Ainda segurando a mira da faca: volta pro frame 3 (index 2) sem mostrar os 2 ultimos frames
+			state = player_state.knife_aim;
+			knife_guardando = false;
+			image_index = 2;
+			image_speed = 0;
+		} else {
+			// Soltou a mira da faca durante o golpe: executa os 2 ultimos frames pra voltar pra arma
+			state = player_state.knife_aim;
+			knife_guardando = true;
+			image_index = _fim_golpe;
+			image_speed = 1;
+		}
 	}
 }

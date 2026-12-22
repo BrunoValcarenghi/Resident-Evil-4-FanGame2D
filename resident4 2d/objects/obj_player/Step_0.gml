@@ -48,6 +48,12 @@ switch (state) {
 		if (state == player_state.aim) shoot()
 		break;
 
+	case player_state.knife_aim:
+		hsp = 0
+		vsp = 0
+		estado_knife_aim()
+		break;
+
 	case player_state.knife:
 		hsp = 0
 		vsp = 0

@@ -22,8 +22,37 @@ if (ranged_cooldown > 0) ranged_cooldown--;
 if (spot_cooldown > 0) spot_cooldown--;
 if (aggro_timer > 0) aggro_timer--;
 
-// Knockback suave respeitando paredes (pixel a pixel sem travar antes da parede)
+// Knockback suave respeitando paredes e trombada com outros Ganados em pe atras
 if (abs(kb_x) > 0.05 || abs(kb_y) > 0.05) {
+	var _kb_spd = point_distance(0, 0, kb_x, kb_y);
+	var _bateu_ganado = false;
+
+	if (_kb_spd > 1.2) {
+		var _eu = id;
+		var _nx = x + kb_x;
+		var _ny = y + kb_y;
+		var _r_eu = col_radius;
+		with (obj_enemy) {
+			if (id == _eu) continue;
+			if (state == enemy_state.dead || state == enemy_state.fall) continue;
+			var _min_d = _r_eu + col_radius + 2;
+			if (point_distance(_nx, _ny, x, y) < _min_d) {
+				// Trombou no Ganado de tras: apenas freia quem voou e dispara animacao de hit no de tras (sem empurrar ele)
+				if (state != enemy_state.hit && state != enemy_state.stagger && state != enemy_state.get_up) {
+					set_state(enemy_state.hit, "hit");
+					hit_flash = 6;
+				}
+				_bateu_ganado = true;
+				break;
+			}
+		}
+	}
+
+	if (_bateu_ganado) {
+		kb_x *= 0.20;
+		kb_y *= 0.20;
+	}
+
 	mover_entidade_seguro(id, kb_x, kb_y);
 	kb_x *= 0.80;
 	kb_y *= 0.80;

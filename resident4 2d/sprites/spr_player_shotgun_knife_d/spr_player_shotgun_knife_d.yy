@@ -14,8 +14,6 @@
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"d8fc50c1-4463-4f5e-8933-8cd8f2ddb337","name":"d8fc50c1-4463-4f5e-8933-8cd8f2ddb337","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"5d10c9d3-61b7-4dd6-879f-0d50cd83e293","name":"5d10c9d3-61b7-4dd6-879f-0d50cd83e293","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"cc57c22e-b804-46d7-ba90-124fae37496c","name":"cc57c22e-b804-46d7-ba90-124fae37496c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"fb10a0dd-e9f5-4901-b3c6-08f63aa1a9db","name":"fb10a0dd-e9f5-4901-b3c6-08f63aa1a9db","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"b04a0caa-45ad-44bb-8ee2-48a6ee256e66","name":"b04a0caa-45ad-44bb-8ee2-48a6ee256e66","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"9586724e-b7c4-434b-83fc-89fbee1e4bf7","name":"9586724e-b7c4-434b-83fc-89fbee1e4bf7","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
@@ -23,6 +21,8 @@
     {"$GMSpriteFrame":"v1","%Name":"47c9133d-c628-4425-a26a-612d9147dadb","name":"47c9133d-c628-4425-a26a-612d9147dadb","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"a5490308-feaf-4579-b0c9-f1818a1bbb67","name":"a5490308-feaf-4579-b0c9-f1818a1bbb67","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"d047dd6f-cea4-4655-bf44-196fe1fcb79b","name":"d047dd6f-cea4-4655-bf44-196fe1fcb79b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"cc57c22e-b804-46d7-ba90-124fae37496c","name":"cc57c22e-b804-46d7-ba90-124fae37496c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -85,32 +85,32 @@
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"5d10c9d3-61b7-4dd6-879f-0d50cd83e293","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"9d88d14c-fca5-47c0-bec9-73b102b68f5e","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"cc57c22e-b804-46d7-ba90-124fae37496c","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a388a73f-31ca-4f6d-b934-8ffad3417146","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"633d6717-420e-4450-b683-e9c5bb86a515","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"fb10a0dd-e9f5-4901-b3c6-08f63aa1a9db","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"d593cfbd-4ba4-4b2c-9c23-22c605fb3d54","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"d593cfbd-4ba4-4b2c-9c23-22c605fb3d54","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b04a0caa-45ad-44bb-8ee2-48a6ee256e66","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"7a9f9df2-550f-458d-9eb6-ecb08a5c4b6c","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"7a9f9df2-550f-458d-9eb6-ecb08a5c4b6c","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9586724e-b7c4-434b-83fc-89fbee1e4bf7","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"f5fee57f-055a-45b5-b882-9be2e5457f08","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"f5fee57f-055a-45b5-b882-9be2e5457f08","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4641ef68-6e69-40dc-b23e-9f310a8825af","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"06633d6b-c5b8-4e15-88e3-b2c201454912","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"06633d6b-c5b8-4e15-88e3-b2c201454912","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"47c9133d-c628-4425-a26a-612d9147dadb","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"faa4f6b6-9e8a-4d10-8f00-d1032190a8ee","IsCreationKey":false,"Key":8.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"faa4f6b6-9e8a-4d10-8f00-d1032190a8ee","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a5490308-feaf-4579-b0c9-f1818a1bbb67","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"1ab052bc-43d0-4e1a-929d-20ed397d705e","IsCreationKey":false,"Key":9.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"1ab052bc-43d0-4e1a-929d-20ed397d705e","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"d047dd6f-cea4-4655-bf44-196fe1fcb79b","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"d6a45ec9-a79c-4bc2-a355-1450f9f28836","IsCreationKey":false,"Key":10.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"d6a45ec9-a79c-4bc2-a355-1450f9f28836","IsCreationKey":false,"Key":8.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"e8e67af1-9d3d-4684-8cad-0fb04052f5e0","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"633d6717-420e-4450-b683-e9c5bb86a515","IsCreationKey":false,"Key":9.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"cc57c22e-b804-46d7-ba90-124fae37496c","path":"sprites/spr_player_shotgun_knife_d/spr_player_shotgun_knife_d.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a388a73f-31ca-4f6d-b934-8ffad3417146","IsCreationKey":false,"Key":10.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

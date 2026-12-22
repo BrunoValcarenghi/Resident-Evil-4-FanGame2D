@@ -43,7 +43,7 @@ headshot_dmg_mult = 1.5;  // Bonus de dano ao acertar a cabeca (quando nao da cr
 can_be_insta_crit = true; // Inimigos comuns podem tomar critico letal na cabeca; futuros bosses usam false
 
 // Deteccao e patrulha
-detect_range       = 250;
+detect_range       = 160;
 lose_range         = 600;
 walk_chase_range   = 65;  // Perto do Leon diminui do sprint para o walk_chase
 chase_timer        = 0;   // Duracao maxima da rajada de chase antes de voltar pra walk_chase
