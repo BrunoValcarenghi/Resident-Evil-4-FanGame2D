@@ -27,8 +27,11 @@ if (_mx != 0 && _my != 0) {
 
 #region //collision
 
+var _x0 = x;
+var _y0 = y;
+
 // Escorrega suavemente apenas em quinas/batentes (ate _corner_margin px), sem deslizar em paredes retas
-var _corner_margin = 15;
+var _corner_margin = 7;
 
 if (hsp != 0 && place_meeting(x + hsp, y, obj_col)) {
 	if (_my == 0) {
@@ -95,6 +98,9 @@ if (vsp != 0 && place_meeting(x, y + vsp, obj_col)) {
 }
 
 y += vsp;
+
+// Registra se houve deslocamento real neste frame (inclusive deslizando em quinas/diagonais)
+moveu_frame = (x != _x0 || y != _y0);
 #endregion
 
 }
@@ -147,7 +153,7 @@ function entidade_tem_colisao(_inst) {
 	if (!instance_exists(_inst)) return false;
 
 	if (_inst.object_index == obj_player) {
-		if (_inst.state == player_state.death) return false;
+		if (_inst.state == player_state.death || _inst.state == player_state.vault) return false;
 		return true;
 	}
 

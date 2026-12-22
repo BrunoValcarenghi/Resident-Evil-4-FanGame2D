@@ -56,7 +56,8 @@ enum player_state {
 	danger_idle, // 9
 	danger_walk, // 10
 	danger_run,  // 11
-	knife_aim    // 12
+	knife_aim,   // 12
+	vault        // 13
 }
 
 // Configuracao da facada (precisa estar mirando com a faca; dano RE4 classico = 1.0 firepower = 150 HP)
@@ -85,6 +86,125 @@ kick_target      = noone;
 reload_anim_speed = 1;
 reload_weapon     = noone;
 reload_sound_id   = -1;
+
+// Configuracao de pular cerca/janela (RE4 Jump Over - i-frames durante o pulo)
+vault_detect_range = 24;
+vault_duration     = 26; // ~0.43s a 60fps (sincronizado com os 13 frames da animacao de pulo)
+vault_start_x      = 0;
+vault_start_y      = 0;
+vault_dest_x       = 0;
+vault_dest_y       = 0;
+vault_timer        = 0;
+vault_alvo         = noone;
+vault_prompt_x     = 0;
+vault_prompt_y     = 0;
+vault_prompt_timer = 0;
+
+// Retorna o angulo (0..359) para onde o Leon esta olhando com base em dir[0]/dir[1]
+get_facing_angle = function() {
+	switch (dir[0]) {
+		case 0: return 270;
+		case 4: return 90;
+		case 2: return (dir[1] == 0) ? 0   : 180;
+		case 1: return (dir[1] == 0) ? 315 : 225;
+		case 3: return (dir[1] == 0) ? 45  : 135;
+	}
+	return 270;
+};
+
+// Busca cerca/obstaculo pulavel DIRETAMENTE NA FRENTE do Leon (e com ele virado de frente pra ela)
+buscar_cerca_pulo = function() {
+	var _facing = get_facing_angle();
+	var _px = x;
+	var _py = y;
+
+	// Procura obstaculo pulavel apenas a frente do Leon (6px..14px na direcao que ele olha)
+	var _inst = noone;
+	for (var _probe = 4; _probe <= 14; _probe += 2) {
+		var _tx = _px + lengthdir_x(_probe, _facing);
+		var _ty = _py + lengthdir_y(_probe, _facing);
+		var _hit = instance_place(_tx, _ty, obj_col);
+		if (_hit != noone && variable_instance_exists(_hit, "pode_pular") && _hit.pode_pular) {
+			_inst = _hit;
+			break;
+		}
+	}
+	if (_inst == noone) return noone;
+
+	var _cx = (_inst.bbox_left + _inst.bbox_right) * 0.5;
+	var _cy = (_inst.bbox_top  + _inst.bbox_bottom) * 0.5;
+
+	// Direcao perpendicular de acordo com a orientacao da cerca
+	var _ang;
+	if (_inst.object_index == obj_cercas1) {
+		_ang = (_px < _cx) ? 0 : 180;
+	} else if (_inst.object_index == obj_cercas3) {
+		_ang = (_py < _cy) ? 270 : 90;
+	} else if (_inst.object_index == obj_cercas2) {
+		_ang = ((_px - _cx) - (_py - _cy) < 0) ? 45 : 225;
+	} else if (_inst.object_index == obj_cercas4) {
+		_ang = ((_px - _cx) + (_py - _cy) > 0) ? 135 : 315;
+	} else {
+		_ang = (round(point_direction(_px, _py, _cx, _cy) / 90) * 90) mod 360;
+	}
+
+	// Garante que o Leon esta realmente DE FRENTE para a cerca (nao de costas nem paralelo a ela)
+	if (abs(angle_difference(_facing, _ang)) > 50) return noone;
+
+	// Testa ponto de pouso do outro lado da cerca (24..44px) sem colidir com parede/arvore
+	for (var _step = 24; _step <= 44; _step += 2) {
+		var _dx = _px + lengthdir_x(_step, _ang);
+		var _dy = _py + lengthdir_y(_step, _ang);
+		if (!place_meeting(_dx, _dy, obj_col)) {
+			return { inst: _inst, cx: _cx, cy: _cy, dest_x: _dx, dest_y: _dy };
+		}
+	}
+	return noone;
+};
+
+// Inicia o pulo sobre a cerca
+iniciar_vault = function(_info) {
+	state = player_state.vault;
+	vault_start_x = x;
+	vault_start_y = y;
+	vault_dest_x  = _info.dest_x;
+	vault_dest_y  = _info.dest_y;
+	hsp = 0;
+	vsp = 0;
+	invencible = true; // 100% imune durante o pulo igual no RE4
+	dir_angulo(point_direction(x, y, vault_dest_x, vault_dest_y));
+	image_index = 0;
+	image_speed = 1; // respeita o FPS padrao (8 FPS) do sprite sem alterar velocidade
+	key_interactive = false;
+	audio_escolher(sfx_step_list, 0.35, 1.05, 1.15);
+};
+
+// Executa o pulo atravessando a cerca (deslocamento sincronizado com os frames no ar no FPS padrao 8.0)
+estado_vault = function() {
+	image_speed = 1;
+	invencible  = true;
+
+	// Move durante os frames no ar e pousa firme no ultimo frame sem deslizar no chao
+	var _t = clamp((image_index - 0.5) / max(1, image_number - 2.0), 0, 1);
+	var _s = _t * _t * (3 - 2 * _t);
+
+	x = lerp(vault_start_x, vault_dest_x, _s);
+	y = lerp(vault_start_y, vault_dest_y, _s);
+
+	// Passa visualmente POR CIMA da cerca durante o pulo
+	depth = -max(vault_start_y, vault_dest_y) - 10;
+
+	var _step_inc = image_speed * (sprite_get_speed(sprite_index) / game_get_speed(gamespeed_fps));
+	if (image_index + _step_inc >= image_number) {
+		x = vault_dest_x;
+		y = vault_dest_y;
+		image_speed = 1;
+		image_index = 0;
+		if (alarm[1] <= 0) invencible = false;
+		state = (global.hp <= 400) ? player_state.danger_idle : player_state.idle;
+		audio_escolher(sfx_step_list, 0.38, 0.88, 0.96);
+	}
+};
 
 // Listas de variacoes de audio do Leon
 sfx_step_list   = [sfx_leon_step_1, sfx_leon_step_2, sfx_leon_step_3];
@@ -271,8 +391,8 @@ estado_knife_aim = function() {
 			image_speed = 1;
 		}
 
-		// Facada (Espaco ou clique esquerdo enquanto mira com a faca)
-		if (key_melee || mouse_check_button_pressed(mb_left)) {
+		// Facada (clique esquerdo enquanto segura a mira da faca)
+		if (mouse_check_button_pressed(mb_left)) {
 			state = player_state.knife;
 			image_index = 3; // ja pula direto pro golpe sem re-sacar a faca
 			image_speed = knife_anim_speed;
@@ -302,11 +422,16 @@ estado_knife_aim = function() {
 
 controle_status = function(){
 	
-	// Chute giratorio (E perto de inimigo em stagger)
+	// Chute giratorio (E perto de inimigo em stagger) ou Pular cerca (E perto de cerca pulavel)
 	if (key_interactive) {
 		var _alvo_chute = buscar_alvo_chute();
 		if (_alvo_chute != noone) {
 			iniciar_chute(_alvo_chute);
+			exit;
+		}
+		var _cerca = buscar_cerca_pulo();
+		if (_cerca != noone) {
+			iniciar_vault(_cerca);
 			exit;
 		}
 	}
@@ -328,7 +453,7 @@ controle_status = function(){
 		}
 	} else if (key_aim) {
 		state = player_state.aim;
-	} else if (hsp != 0 || vsp != 0) {
+	} else if (hsp != 0 || vsp != 0 || (variable_instance_exists(id, "moveu_frame") && moveu_frame)) {
 		if (key_sprint) state = _em_perigo ? player_state.danger_run : player_state.run;
 		else state = _em_perigo ? player_state.danger_walk : player_state.walk;
 	} else {
@@ -586,6 +711,25 @@ sprites = [
 			spr_player_shotgun_knife_s, 
 			spr_player_shotgun_knife_st, 
 			spr_player_shotgun_knife_t
+		],
+	],
+	// 13 - vault (pular cerca/janela - sprites geral_cerca em todas as armas)
+	[
+		//pistol
+		[
+			spr_player_geral_cerca_d,
+			spr_player_geral_cerca_sd,
+			spr_player_geral_cerca_s,
+			spr_player_geral_cerca_st,
+			spr_player_geral_cerca_t
+		],
+		//shotgun
+		[
+			spr_player_geral_cerca_d,
+			spr_player_geral_cerca_sd,
+			spr_player_geral_cerca_s,
+			spr_player_geral_cerca_st,
+			spr_player_geral_cerca_t
 		],
 	],
 	

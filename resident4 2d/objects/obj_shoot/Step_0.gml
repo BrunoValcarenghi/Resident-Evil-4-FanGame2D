@@ -12,15 +12,17 @@ if (global.pausa) {
 	pausa_salva = false;
 }
 
-// Colisao com paredes (ignora obj_col_objeto: mesas/mobilias baixas deixam o tiro passar por cima)
+// Colisao com paredes (ignora obj_col_objeto e filhos como cercas/mesas baixas)
 var _col_hit = instance_place(x, y, obj_col);
 if (_col_hit != noone) {
-	var _bloqueia_tiro = (_col_hit.object_index != obj_col_objeto);
+	var _eh_obj_baixo = (_col_hit.object_index == obj_col_objeto || object_is_ancestor(_col_hit.object_index, obj_col_objeto));
+	var _bloqueia_tiro = !_eh_obj_baixo;
 	if (!_bloqueia_tiro) {
 		var _lista_col = ds_list_create();
 		var _n = instance_place_list(x, y, obj_col, _lista_col, false);
 		for (var _i = 0; _i < _n; _i++) {
-			if (_lista_col[| _i].object_index != obj_col_objeto) {
+			var _oid = _lista_col[| _i].object_index;
+			if (_oid != obj_col_objeto && !object_is_ancestor(_oid, obj_col_objeto)) {
 				_bloqueia_tiro = true;
 				break;
 			}

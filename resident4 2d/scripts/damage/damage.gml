@@ -1,9 +1,9 @@
 function damage(_dmg = 300){
 
+	if (!instance_exists(obj_player)) exit;
+	if (obj_player.invencible || obj_player.state == player_state.vault) exit;
 
-	if obj_player.invencible = false{
-	
-		obj_player.invencible = true;
+	obj_player.invencible = true;
 		global.hp = max(0, global.hp - _dmg);
 		
 		// Som de impacto + voz do Leon (alternando entre as 5 variacoes de dano ou som de morte)
@@ -25,11 +25,9 @@ function damage(_dmg = 300){
 			obj_player.alarm[1] = obj_player.invencible_time;
 			audio_tocar(sfx_leon_death_1, "voice", 1.0, false, 1, 1, 12);
 		}
-	
-	}
 
 	obj_player.alarm[2] = 1;
 
-	shake(10)
+	shake(10);
 
 }

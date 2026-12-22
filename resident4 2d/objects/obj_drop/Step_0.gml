@@ -21,7 +21,7 @@ if (instance_exists(obj_player)
 && obj_player.state != player_state.death
 && distance_to_object(obj_player) < 10) {
 
-	if (item != -1) {
+	if (is_struct(item)) {
 		iniciar_pickup_drop(id, item);
 	}
 	

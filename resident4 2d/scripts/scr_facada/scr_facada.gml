@@ -39,7 +39,8 @@ function facada(){
 				var _ang_to = point_direction(_px, _py, x, y);
 				if (_d <= 14 || abs(angle_difference(_ang_to, _dir)) <= _half) {
 					array_push(_hits, id);
-					instance_create_layer(x, y, "itens", obj_drop, { item: item_sorteado });
+					var _layer_drop = layer_exists("itens") ? "itens" : layer;
+					instance_create_layer(x, y, _layer_drop, obj_drop, { item: item_sorteado });
 					instance_destroy();
 					_acertou_algo = true;
 				}

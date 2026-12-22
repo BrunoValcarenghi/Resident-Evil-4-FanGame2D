@@ -25,25 +25,27 @@ function player_sprite(){
 }
 
 function dir_movimento(){
-
-	if (hsp == 0) {
-		
-		if (vsp != 0) dir[1] = 0
-		
-		if (vsp < 0) dir[0] = 4
-		else if (vsp > 0) dir[0] = 0
-	
-	} else {
-		
-		if (hsp > 0) dir[1] = 0
-		else dir[1] = 1
-		
-		if (vsp > 0) dir[0] = 1
-		else if (vsp < 0) dir[0] = 3
-		else dir[0] = 2
-	
+	// Usa a direcao do input do player (evita tremer/trocar de direcao deslizando em cercas diagonais)
+	var _mx = key_right - key_left;
+	var _my = key_down  - key_up;
+	if (_mx == 0 && _my == 0) {
+		_mx = sign(hsp);
+		_my = sign(vsp);
 	}
+	if (_mx == 0 && _my == 0) exit;
 
+	if (_mx == 0) {
+		dir[1] = 0;
+		if (_my < 0) dir[0] = 4;
+		else if (_my > 0) dir[0] = 0;
+	} else {
+		if (_mx > 0) dir[1] = 0;
+		else dir[1] = 1;
+
+		if (_my > 0) dir[0] = 1;
+		else if (_my < 0) dir[0] = 3;
+		else dir[0] = 2;
+	}
 }
 
 function dir_angulo(_ang){

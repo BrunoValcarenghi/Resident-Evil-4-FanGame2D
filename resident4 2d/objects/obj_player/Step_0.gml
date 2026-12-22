@@ -64,6 +64,10 @@ switch (state) {
 		estado_chute()
 		break;
 
+	case player_state.vault:
+		estado_vault()
+		break;
+
 	case player_state.reload:
 		hsp = 0
 		vsp = 0
@@ -103,8 +107,24 @@ if (state == player_state.walk || state == player_state.run || state == player_s
 	step_sfx_timer = 0;
 }
 
-// So abre inventario se nao estiver no meio de uma acao travada (chute/facada/reload/hit)
-if (key_inventory && state != player_state.kick && state != player_state.knife && state != player_state.reload && state != player_state.hit) {
+// Atualiza prompt do botao E para pular cerca (quando nao estiver em acao travada nem chutando)
+if (state != player_state.vault && state != player_state.kick && state != player_state.knife && state != player_state.reload && state != player_state.hit && buscar_alvo_chute() == noone) {
+	vault_alvo = buscar_cerca_pulo();
+} else {
+	vault_alvo = noone;
+}
+
+if (vault_alvo != noone) {
+	vault_prompt_x     = vault_alvo.cx;
+	vault_prompt_y     = vault_alvo.cy;
+	vault_prompt_timer = lerp(vault_prompt_timer, 20, 0.2);
+} else if (vault_prompt_timer > 0) {
+	vault_prompt_timer = lerp(vault_prompt_timer, 0, 0.25);
+	if (vault_prompt_timer < 0.2) vault_prompt_timer = 0;
+}
+
+// So abre inventario se nao estiver no meio de uma acao travada (chute/pulo/facada/reload/hit)
+if (key_inventory && state != player_state.kick && state != player_state.vault && state != player_state.knife && state != player_state.reload && state != player_state.hit) {
 	global.room_anterior = room
 	room_goto(rm_inventory)
 }

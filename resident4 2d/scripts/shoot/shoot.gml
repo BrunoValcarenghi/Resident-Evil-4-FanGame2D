@@ -80,7 +80,8 @@ function shoot(){
 			var _shot_head_hits = [];
 			
 			// 1) Projetil central principal (spr_shoot normal, mais rapido para priorizar o acerto central/cabeca)
-			with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+			var _layer_shoot = layer_exists("shoot") ? "shoot" : layer;
+			with (instance_create_layer(x, y, _layer_shoot, obj_shoot)) {
 				direction           = _base_dir;
 				image_angle         = direction;
 				speed               = 7.0;
@@ -107,7 +108,7 @@ function shoot(){
 				var _ang_off = (_t * _spread) + random_range(-_spread * 0.12, _spread * 0.12);
 				var _edge_factor = clamp(1 - abs(_t) * 0.22, 0.75, 0.95); // Lateral da um pouco menos de dano que o centro
 				
-				with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+				with (instance_create_layer(x, y, _layer_shoot, obj_shoot)) {
 					sprite_index        = spr_blank;
 					image_blend         = #49343d; // Mesma cor do spr_shoot
 					image_xscale        = 0.20;    // ~3px (menor que o 5x3 do spr_shoot)
@@ -131,7 +132,8 @@ function shoot(){
 				}
 			}
 		} else {
-			with (instance_create_layer(x, y, "shoot", obj_shoot)) {
+			var _layer_shoot = layer_exists("shoot") ? "shoot" : layer;
+			with (instance_create_layer(x, y, _layer_shoot, obj_shoot)) {
 				direction        = _base_dir;
 				image_angle      = direction;
 				speed            = 6;
@@ -209,9 +211,9 @@ function draw_mira_laser(){
 		var _tx = _start_x + lengthdir_x(_d, _ang);
 		var _ty = _start_y + lengthdir_y(_d, _ang);
 
-		// 1) Parede (obj_col) - ignora obj_col_objeto (tiro e laser passam por cima de mesas/mobilias)
+		// 1) Parede (obj_col) - ignora obj_col_objeto e filhos (tiro e laser passam por cima de mesas/cercas)
 		var _cw = collision_point(_tx, _ty, obj_col, false, true);
-		if (_cw != noone && _cw.object_index != obj_col_objeto) {
+		if (_cw != noone && _cw.object_index != obj_col_objeto && !object_is_ancestor(_cw.object_index, obj_col_objeto)) {
 			_hit_x = _tx; _hit_y = _ty; _dist = _d; _bateu = true;
 			break;
 		}
@@ -236,7 +238,7 @@ function draw_mira_laser(){
 			var _rx = _hit_x - lengthdir_x(_r, _ang);
 			var _ry = _hit_y - lengthdir_y(_r, _ang);
 			var _c_wall = collision_point(_rx, _ry, obj_col, false, true);
-			var _val_wall = (_c_wall != noone && _c_wall.object_index != obj_col_objeto);
+			var _val_wall = (_c_wall != noone && _c_wall.object_index != obj_col_objeto && !object_is_ancestor(_c_wall.object_index, obj_col_objeto));
 			var _c_inim = collision_point(_rx, _ry, obj_enemy, false, true);
 			var _c_corv = collision_point(_rx, _ry, obj_corvo, false, true);
 			var _val_inim = (_c_inim != noone && _c_inim.state != enemy_state.dead && _c_inim.state != enemy_state.fall);
